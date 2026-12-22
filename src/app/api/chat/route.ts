@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { sections } from "@/components/cards";
+import { sections } from "@/content/sections";
 import { rateLimit, validBody } from "@/lib/chat-guards";
 import { systemPrompt } from "@/lib/prompt";
 

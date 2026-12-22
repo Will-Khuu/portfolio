@@ -1,3 +1,5 @@
+import type { Section } from "./sections";
+
 // Every fact on the site comes from this file. Keep it in sync with the resume PDF in /public.
 
 export type Link = { label: string; href: string };
@@ -20,6 +22,7 @@ export type Experience = {
 
 export type Project = {
   slug: string;
+  highlight: string;
   name: string;
   dates: string;
   stack: string[];
@@ -110,6 +113,7 @@ export const profile: Profile = {
   projects: [
     {
       slug: "yelp-recommender",
+      highlight: "19% higher NDCG@10 than the two-tower model",
       name: "Yelp Restaurant Recommender",
       dates: "Dec. 2026",
       stack: ["Python", "PyTorch", "FAISS", "XGBoost", "FastAPI", "Docker"],
@@ -124,6 +128,7 @@ export const profile: Profile = {
     },
     {
       slug: "multi-agent-workspace",
+      highlight: "Routes messages across 7 task types and 3 models",
       name: "Multi-Agent Workspace",
       dates: "Nov. 2026 – Present",
       stack: ["TypeScript", "Next.js", "Claude Agent SDK"],
@@ -137,6 +142,7 @@ export const profile: Profile = {
     },
     {
       slug: "rag-research-assistant",
+      highlight: "Right page in the top 5 results 95% of the time",
       name: "RAG Research Assistant",
       dates: "Aug. 2026 – Nov. 2026",
       stack: ["Python", "FastAPI", "ChromaDB", "Anthropic API"],
@@ -149,6 +155,7 @@ export const profile: Profile = {
     },
     {
       slug: "activity-recognition",
+      highlight: "91.4% accuracy against an 18.5% baseline",
       name: "Activity Recognition from Wearable Sensors",
       dates: "Jan. 2026 – May 2026",
       stack: ["Python", "scikit-learn"],
@@ -175,4 +182,13 @@ export const profile: Profile = {
       items: ["FastAPI", "REST APIs", "Next.js", "SQLite", "Docker", "pytest", "Selenium", "Jenkins"],
     },
   ],
+};
+
+export const intros: Record<Section, string> = {
+  Me: "Here's a bit about me.",
+  Projects: "These are the projects I've put the most into. Tap one for the details.",
+  Experience: "I've done two internships at BC Hydro, one as a business analyst and one in software testing.",
+  Skills: "Here's what I work with.",
+  Resume: "Here's my resume.",
+  Contact: "Email is the best way to reach me.",
 };

@@ -1,27 +1,24 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --color-paper: #FFFFFF;
+  --color-ink: #16181D;
+  --color-slate: #5B6170;
+  --color-hairline: #E4E6EB;
+  --color-accent: #3346D3;
+  --color-accent-tint: #EEF0FD;
+  --animate-arrive: arrive 400ms both;
 }
-
-body {
-  background: white;
-  color: var(--color-zinc-600);
-  font-family: var(--font-geist-sans), sans-serif;
-  line-height: 1.75;
-  color-scheme: light;
+@utility font-display { font-family: var(--font-display), sans-serif; }
+@layer base {
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans), sans-serif; font-size: 16px; line-height: 1.6; color-scheme: light; }
+  a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
 }
-
-a {
-  color: #1d4ed8;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-button { cursor: pointer; }
-
-:focus-visible {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 4px;
-}
+.input-pill { box-shadow: 0 1px 2px rgb(22 24 29 / .06), 0 8px 24px rgb(22 24 29 / .06); }
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
