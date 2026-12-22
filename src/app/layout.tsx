@@ -12,9 +12,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "William Khuu";
+const description = "Applied Data Science master's student at USC. Ask me about my projects, experience, and skills.";
+
 export const metadata: Metadata = {
-  title: "William Khuu",
-  description: "Applied Data Science master's student at USC. Ask me about my projects, experience, and skills.",
+  title,
+  description,
+  openGraph: { title, description },
+  twitter: { card: "summary", title, description },
+  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
