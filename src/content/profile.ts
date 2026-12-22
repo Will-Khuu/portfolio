@@ -4,6 +4,8 @@ import type { Section } from "./sections";
 
 export type Link = { label: string; href: string };
 
+export type Metric = { value: string; label: string };
+
 export type Education = {
   school: string;
   degree: string;
@@ -13,11 +15,13 @@ export type Education = {
 };
 
 export type Experience = {
+  slug: string;
   role: string;
   org: string;
   location: string;
   dates: string;
   bullets: string[];
+  metrics: Metric[];
 };
 
 export type Project = {
@@ -29,6 +33,8 @@ export type Project = {
   summary: string;
   bullets: string[];
   links: Link[];
+  metrics: Metric[];
+  pipeline: string[];
 };
 
 export type SkillGroup = { name: string; items: string[] };
@@ -86,10 +92,16 @@ export const profile: Profile = {
   ],
   experience: [
     {
+      slug: "bc-hydro-test",
       role: "Software Test Engineer Intern",
       org: "BC Hydro",
       location: "Vancouver, BC",
       dates: "May 2026 – Aug. 2026",
+      metrics: [
+        { value: "80%", label: "less time to create SAP service requests" },
+        { value: "40+", label: "defects found before UAT" },
+        { value: "30%", label: "less end-to-end testing time" },
+      ],
       bullets: [
         "Built a Python and Selenium automation that creates SAP service requests end-to-end, deployed as parameterized Jenkins jobs to cut creation time by 80% for the testing team",
         "Ran daily end-to-end test sessions with a 15-person Finance team across 100+ scenarios for the SAP S/4HANA migration, surfacing 40+ defects before UAT",
@@ -98,10 +110,15 @@ export const profile: Profile = {
       ],
     },
     {
+      slug: "bc-hydro-ba",
       role: "IT Business Analyst",
       org: "BC Hydro",
       location: "Vancouver, BC",
       dates: "Mar. 2025 – Aug. 2025",
+      metrics: [
+        { value: "60→80%", label: "sprint completion after finding delivery bottlenecks" },
+        { value: "$20,000", label: "a month in budget inconsistencies flagged" },
+      ],
       bullets: [
         "Mapped the customer service request process in Visio and authored SOPs that marked each step as manual or automated ahead of the build",
         "Built an Excel tool that matched monthly payroll, timesheet dates, and project budgets, flagging late timesheet submissions tied to $20,000 a month in budget inconsistencies",
@@ -113,6 +130,17 @@ export const profile: Profile = {
   projects: [
     {
       slug: "yelp-recommender",
+      metrics: [
+        { value: "+19%", label: "NDCG@10 over the two-tower model" },
+        { value: "<30 ms", label: "p99 response time" },
+        { value: "90,208", label: "test users across 11 metros" },
+      ],
+      pipeline: [
+        "Two-tower + FAISS, ALS, popularity",
+        "~600 candidates per user",
+        "XGBoost ranker, 39 features",
+        "Top 10 from FastAPI in Docker",
+      ],
       highlight: "19% higher NDCG@10 than the two-tower model",
       name: "Yelp Restaurant Recommender",
       dates: "Dec. 2026",
@@ -128,6 +156,8 @@ export const profile: Profile = {
     },
     {
       slug: "multi-agent-workspace",
+      metrics: [{ value: "7", label: "task types, each mapped to Haiku, Sonnet, or Opus" }],
+      pipeline: ["Message", "Haiku classifier (zod-validated JSON)", "Task type", "Haiku, Sonnet, or Opus agent"],
       highlight: "Routes messages across 7 task types and 3 models",
       name: "Multi-Agent Workspace",
       dates: "Nov. 2026 – Present",
@@ -142,6 +172,16 @@ export const profile: Profile = {
     },
     {
       slug: "rag-research-assistant",
+      metrics: [
+        { value: "95%", label: "right page in the top 5 results" },
+        { value: "100%", label: "right page in the top 10 results" },
+      ],
+      pipeline: [
+        "PDF parsing",
+        "Chunks split at section headings",
+        "ChromaDB embeddings",
+        "Answer with section and page cites",
+      ],
       highlight: "Right page in the top 5 results 95% of the time",
       name: "RAG Research Assistant",
       dates: "Aug. 2026 – Nov. 2026",
@@ -155,6 +195,14 @@ export const profile: Profile = {
     },
     {
       slug: "activity-recognition",
+      metrics: [{ value: "91.4%", label: "accuracy vs an 18.5% baseline" }],
+      pipeline: [
+        "Wearable sensor time series",
+        "Duplicate-aware grouped splits",
+        "L1 feature selection",
+        "Logistic regression",
+        "Nested cross-validation",
+      ],
       highlight: "91.4% accuracy against an 18.5% baseline",
       name: "Activity Recognition from Wearable Sensors",
       dates: "Jan. 2026 – May 2026",
