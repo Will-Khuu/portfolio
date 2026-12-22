@@ -1,5 +1,3 @@
-import type { Section } from "./sections";
-
 // Every fact on the site comes from this file. Keep it in sync with the resume PDF in /public.
 
 export type Link = { label: string; href: string };
@@ -16,6 +14,7 @@ export type Education = {
 
 export type Experience = {
   slug: string;
+  shortName: string;
   role: string;
   org: string;
   location: string;
@@ -26,6 +25,7 @@ export type Experience = {
 
 export type Project = {
   slug: string;
+  shortName: string;
   highlight: string;
   name: string;
   dates: string;
@@ -45,6 +45,8 @@ export type Profile = {
   headline: string;
   location: string;
   about: string[];
+  availability: string;
+  featured: string[];
   email: string;
   links: { github: Link; linkedin: Link };
   resumeUrl: string;
@@ -59,6 +61,8 @@ export const profile: Profile = {
   initials: "WK",
   headline: "Applied Data Science master's student at USC",
   location: "Los Angeles, CA",
+  availability: "Open to work · Jan 2027",
+  featured: ["projects/yelp-recommender", "experience/bc-hydro-test", "projects/rag-research-assistant"],
   about: [
     "I'm a second-year Applied Data Science master's student at USC, graduating in May 2027.",
     "I like building ML and AI tools that make people more productive, from a Yelp recommender to a multi-agent workspace I use every day.",
@@ -93,6 +97,7 @@ export const profile: Profile = {
   experience: [
     {
       slug: "bc-hydro-test",
+      shortName: "BC Hydro test automation",
       role: "Software Test Engineer Intern",
       org: "BC Hydro",
       location: "Vancouver, BC",
@@ -111,6 +116,7 @@ export const profile: Profile = {
     },
     {
       slug: "bc-hydro-ba",
+      shortName: "BC Hydro analysis",
       role: "IT Business Analyst",
       org: "BC Hydro",
       location: "Vancouver, BC",
@@ -130,6 +136,7 @@ export const profile: Profile = {
   projects: [
     {
       slug: "yelp-recommender",
+      shortName: "Yelp recommender",
       metrics: [
         { value: "+19%", label: "NDCG@10 over the two-tower model" },
         { value: "<30 ms", label: "p99 response time" },
@@ -156,6 +163,7 @@ export const profile: Profile = {
     },
     {
       slug: "multi-agent-workspace",
+      shortName: "Multi-agent workspace",
       metrics: [{ value: "7", label: "task types, each mapped to Haiku, Sonnet, or Opus" }],
       pipeline: ["Message", "Haiku classifier (zod-validated JSON)", "Task type", "Haiku, Sonnet, or Opus agent"],
       highlight: "Routes messages across 7 task types and 3 models",
@@ -172,6 +180,7 @@ export const profile: Profile = {
     },
     {
       slug: "rag-research-assistant",
+      shortName: "RAG assistant",
       metrics: [
         { value: "95%", label: "right page in the top 5 results" },
         { value: "100%", label: "right page in the top 10 results" },
@@ -195,6 +204,7 @@ export const profile: Profile = {
     },
     {
       slug: "activity-recognition",
+      shortName: "Activity recognition",
       metrics: [{ value: "91.4%", label: "accuracy vs an 18.5% baseline" }],
       pipeline: [
         "Wearable sensor time series",
@@ -232,11 +242,18 @@ export const profile: Profile = {
   ],
 };
 
-export const intros: Record<Section, string> = {
-  Me: "Here's a bit about me.",
-  Projects: "These are the projects I've put the most into. Tap one for the details.",
-  Experience: "I've done two internships at BC Hydro, one as a business analyst and one in software testing.",
-  Skills: "Here's what I work with.",
-  Resume: "Here's my resume.",
-  Contact: "Email is the best way to reach me.",
-};
+export const intros = {
+  about: "Here's a bit about me.",
+  projects: "These are the projects I've put the most into. Pick one for the details.",
+  experience: "I've done two internships at BC Hydro, one as a business analyst and one in software testing.",
+  skills: "Here's what I work with.",
+  resume: "Here's my resume.",
+  contact: "Email is the best way to reach me.",
+} as const;
+
+export const suggestions = [
+  "How did you avoid data leakage?",
+  "What did you do at BC Hydro?",
+  "Give me the 30-second pitch",
+  "What are you looking for next?",
+];

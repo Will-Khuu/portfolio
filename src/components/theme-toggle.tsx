@@ -21,9 +21,7 @@ export function ThemeToggle(): JSX.Element {
     setTheme(next);
     try {
       localStorage.setItem("theme", next);
-    } catch {
-      console.warn("Unable to save theme preference.");
-    }
+    } catch {}
   }
 
   if (theme === null) {
