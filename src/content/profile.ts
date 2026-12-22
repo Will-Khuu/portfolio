@@ -53,7 +53,7 @@ export const profile: Profile = {
   about: [
     "I'm a second-year Applied Data Science master's student at USC, graduating in May 2027.",
     "I like building ML and AI tools that make people more productive, from a Yelp recommender to a multi-agent workspace I use every day.",
-    "Before USC I did a biology degree at UBC, then spent two internships at BC Hydro, first as an IT business analyst and then as a software test engineer.",
+    "Before USC I did a biology degree at UBC and an IT business analyst internship at BC Hydro. In 2026 I was a software test engineer intern at BC Hydro.",
     "I'm looking for new-grad data scientist and product roles starting in 2027.",
   ],
   email: "williamkhuu@gmail.com",
