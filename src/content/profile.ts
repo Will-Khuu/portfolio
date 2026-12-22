@@ -1,0 +1,178 @@
+// Every fact on the site comes from this file. Keep it in sync with the resume PDF in /public.
+
+export type Link = { label: string; href: string };
+
+export type Education = {
+  school: string;
+  degree: string;
+  location: string;
+  dates: string;
+  details: string[];
+};
+
+export type Experience = {
+  role: string;
+  org: string;
+  location: string;
+  dates: string;
+  bullets: string[];
+};
+
+export type Project = {
+  slug: string;
+  name: string;
+  dates: string;
+  stack: string[];
+  summary: string;
+  bullets: string[];
+  links: Link[];
+};
+
+export type SkillGroup = { name: string; items: string[] };
+
+export type Profile = {
+  name: string;
+  initials: string;
+  headline: string;
+  location: string;
+  about: string[];
+  email: string;
+  links: { github: Link; linkedin: Link };
+  resumeUrl: string;
+  education: Education[];
+  experience: Experience[];
+  projects: Project[];
+  skills: SkillGroup[];
+};
+
+export const profile: Profile = {
+  name: "William Khuu",
+  initials: "WK",
+  headline: "Applied Data Science master's student at USC",
+  location: "Los Angeles, CA",
+  about: [
+    "I'm a second-year Applied Data Science master's student at USC, graduating in May 2027.",
+    "I like building ML and AI tools that make people more productive, from a Yelp recommender to a multi-agent workspace I use every day.",
+    "Before USC I did a biology degree at UBC, then spent two internships at BC Hydro, first as an IT business analyst and then as a software test engineer.",
+    "I'm looking for new-grad data scientist and product roles starting in 2027.",
+  ],
+  email: "williamkhuu@gmail.com",
+  links: {
+    github: { label: "github.com/will-khuu", href: "https://github.com/Will-Khuu" },
+    linkedin: { label: "linkedin.com/in/william-khuu", href: "https://www.linkedin.com/in/william-khuu/" },
+  },
+  resumeUrl: "/William_Khuu_resume.pdf",
+  education: [
+    {
+      school: "University of Southern California",
+      degree: "Master of Science in Applied Data Science",
+      location: "Los Angeles, CA",
+      dates: "Aug. 2025 – May 2027",
+      details: [
+        "Coursework: Applied Machine Learning, Data Mining, Product Design & Strategy, Deep Learning",
+        "Engineering Graduate Ambassadors, Viterbi Impact",
+      ],
+    },
+    {
+      school: "University of British Columbia",
+      degree: "Bachelor of Science in Biology",
+      location: "Vancouver, BC",
+      dates: "Sep. 2018 – Dec. 2023",
+      details: [],
+    },
+  ],
+  experience: [
+    {
+      role: "Software Test Engineer Intern",
+      org: "BC Hydro",
+      location: "Vancouver, BC",
+      dates: "May 2026 – Aug. 2026",
+      bullets: [
+        "Built a Python and Selenium automation that creates SAP service requests end-to-end, deployed as parameterized Jenkins jobs to cut creation time by 80% for the testing team",
+        "Ran daily end-to-end test sessions with a 15-person Finance team across 100+ scenarios for the SAP S/4HANA migration, surfacing 40+ defects before UAT",
+        "Redesigned 70+ test scripts around the actual business process, reducing end-to-end testing time by 30%",
+        "Presented defects in triage with finance, developers, and delivery leads, and agreed on fixes and retest dates ahead of UAT",
+      ],
+    },
+    {
+      role: "IT Business Analyst",
+      org: "BC Hydro",
+      location: "Vancouver, BC",
+      dates: "Mar. 2025 – Aug. 2025",
+      bullets: [
+        "Mapped the customer service request process in Visio and authored SOPs that marked each step as manual or automated ahead of the build",
+        "Built an Excel tool that matched monthly payroll, timesheet dates, and project budgets, flagging late timesheet submissions tied to $20,000 a month in budget inconsistencies",
+        "Authored weekly status reports for senior IT leadership that were adopted as the team standard, improving visibility into deliverables",
+        "Analyzed Jira sprint data to find delivery bottlenecks, leading to sprint completion rising from about 60% to 80%",
+      ],
+    },
+  ],
+  projects: [
+    {
+      slug: "yelp-recommender",
+      name: "Yelp Restaurant Recommender",
+      dates: "Dec. 2026",
+      stack: ["Python", "PyTorch", "FAISS", "XGBoost", "FastAPI", "Docker"],
+      summary: "A two-stage restaurant recommender on the Yelp dataset, served from a FastAPI app in Docker.",
+      bullets: [
+        "Merges about 600 candidates per user from a two-tower model with FAISS, ALS, and recent popularity, then reranks them with an XGBoost ranker over 39 features",
+        "Improved NDCG@10 by 19% over the two-tower model (0.0354 vs 0.0299) on a time-based test split of 90,208 users across 11 metros",
+        "Builds every feature from data dated before the cutoff, with a test that blocks future data from training",
+        "Answers in under 30 ms at p99 and returns the same top 10 as the offline pipeline for all 19,642 Philadelphia test users",
+      ],
+      links: [{ label: "GitHub", href: "https://github.com/Will-Khuu/yelp-recommender" }],
+    },
+    {
+      slug: "multi-agent-workspace",
+      name: "Multi-Agent Workspace",
+      dates: "Nov. 2026 – Present",
+      stack: ["TypeScript", "Next.js", "Claude Agent SDK"],
+      summary: "A chat app for a team of named AI agents, each with its own memory, role, and scheduled routines.",
+      bullets: [
+        "Coordinates the agents through a custom MCP server for delegation, memory, chat-history search, and scheduled routines",
+        "Routes each message with a structured JSON classification from a Haiku call, validated with zod, into one of 7 task types that pick Haiku, Sonnet, or Opus from an editable table",
+        "Blocks risky agent actions before they run and skips scheduled jobs when there's nothing to do or a usage limit is reached",
+      ],
+      links: [{ label: "GitHub", href: "https://github.com/Will-Khuu/willbot" }],
+    },
+    {
+      slug: "rag-research-assistant",
+      name: "RAG Research Assistant",
+      dates: "Aug. 2026 – Nov. 2026",
+      stack: ["Python", "FastAPI", "ChromaDB", "Anthropic API"],
+      summary: "Answers questions about research papers and cites the section and page for each answer.",
+      bullets: [
+        "Parses PDFs, chunks text at section headings, and embeds it into ChromaDB",
+        "On 20 handwritten questions, the correct page was in the top 5 results 95% of the time and the top 10 results 100% of the time",
+      ],
+      links: [{ label: "GitHub", href: "https://github.com/Will-Khuu/paperpilot" }],
+    },
+    {
+      slug: "activity-recognition",
+      name: "Activity Recognition from Wearable Sensors",
+      dates: "Jan. 2026 – May 2026",
+      stack: ["Python", "scikit-learn"],
+      summary: "A six-class activity classifier built from wearable sensor time series.",
+      bullets: [
+        "Reached 91.4% accuracy (95% CI 83–96%) against an 18.5% baseline with L1 feature selection and logistic regression",
+        "Uses nested cross-validation with duplicate-aware grouped splits and an automated check that held-out data never reaches model selection",
+      ],
+      links: [{ label: "GitHub", href: "https://github.com/Will-Khuu/time-series-classification-rework" }],
+    },
+  ],
+  skills: [
+    { name: "Languages & Tools", items: ["Python", "SQL", "TypeScript", "Git", "Jira", "Excel", "AWS"] },
+    {
+      name: "Data Science & ML",
+      items: ["scikit-learn", "pandas", "PyTorch", "NumPy", "SciPy", "Matplotlib", "XGBoost", "FAISS"],
+    },
+    {
+      name: "GenAI & Agents",
+      items: ["Anthropic API", "Claude Agent SDK", "MCP", "RAG", "ChromaDB", "LLM Routing", "Multi-Agent Systems"],
+    },
+    {
+      name: "Engineering",
+      items: ["FastAPI", "REST APIs", "Next.js", "SQLite", "Docker", "pytest", "Selenium", "Jenkins"],
+    },
+  ],
+};
