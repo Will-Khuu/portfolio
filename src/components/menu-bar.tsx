@@ -49,14 +49,6 @@ export function MenuBar({ view, onChange, onOpen, onHome, homeDisabled, inert }:
         </nav>
       </div>
       <div className="flex items-center gap-1 sm:gap-4">
-        <span className="flex items-center gap-2 text-muted">
-          <span
-            className="size-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_6px_var(--accent)]"
-            role="img"
-            aria-label={profile.availability}
-          />
-          <span className="hidden sm:inline" aria-hidden="true">{profile.availability}</span>
-        </span>
         <ThemeToggle />
         <span className="hidden text-muted sm:inline">{profile.location.split(",")[0]}</span>
       </div>
