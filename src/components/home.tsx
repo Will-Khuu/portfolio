@@ -138,7 +138,8 @@ export function Home({ initialView }: { initialView: View }) {
         ) : landing ? (
           <main
             inert={sheetOpen}
-            className="flex min-h-[calc(100dvh-2.5rem)] min-w-0 flex-1 items-center justify-center px-5 pt-12 pb-32"
+            className="flex min-h-[calc(100dvh-2.5rem)] min-w-0 flex-1 items-center justify-center px-5 pt-12
+              pb-[calc(8rem+env(safe-area-inset-bottom))]"
           >
             <div className="flex w-full max-w-[44rem] flex-col items-center gap-[22px] text-center">
               <ViewSwitch view="ask" onChange={showView} />

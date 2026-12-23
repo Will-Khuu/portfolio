@@ -12,7 +12,7 @@ function DockLabel({ children }: { children: ReactNode }) {
   return (
     <span aria-hidden="true" className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2
       rounded-md border border-line bg-surface px-2 py-1 text-xs font-normal whitespace-nowrap text-ink
-      opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+      opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 sm:block hidden">
       {children}
     </span>
   );
@@ -29,15 +29,17 @@ export function Dock({ view, onChange, onOpen, inert }: {
   inert: boolean;
 }) {
   return (
-    <nav aria-label="Dock" inert={inert} className="glass fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2
-      items-center gap-1 rounded-2xl px-2 pt-[7px] pb-[9px] sm:gap-2">
+    <nav aria-label="Dock" inert={inert} className="glass fixed inset-x-0 bottom-0 z-30 flex items-center justify-around
+      rounded-none rounded-t-2xl border-x-0 border-b-0 max-sm:bg-surface px-2 pt-[7px] pb-[calc(9px+env(safe-area-inset-bottom))]
+      sm:inset-x-auto sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:justify-start sm:gap-2 sm:rounded-2xl
+      sm:border sm:pb-[9px]">
       <button
         type="button"
         aria-label="Ask William AI"
         onClick={() => onChange("ask")}
         className={`${tileClass} bg-[linear-gradient(135deg,#f5f5f7,#8e8e93)] text-[#111]`}
       >
-        AI
+        <span aria-hidden="true">AI</span>
         <DockLabel>Ask William AI</DockLabel>
         {view === "ask" && <ActiveDot />}
       </button>
@@ -47,7 +49,7 @@ export function Dock({ view, onChange, onOpen, inert }: {
         onClick={() => onChange("work")}
         className={`${tileClass} bg-glass-strong text-ink`}
       >
-        ★
+        <span aria-hidden="true">★</span>
         <DockLabel>View my work</DockLabel>
         {view === "work" && <ActiveDot />}
       </button>
@@ -57,19 +59,19 @@ export function Dock({ view, onChange, onOpen, inert }: {
         onClick={() => onOpen("skills")}
         className={`${tileClass} bg-glass-strong font-mono text-ink`}
       >
-        &gt;_
+        <span aria-hidden="true">&gt;_</span>
         <DockLabel>Skills</DockLabel>
       </button>
       <button
         type="button"
         aria-label="Resume"
         onClick={() => onOpen("resume")}
-        className={`${tileClass} bg-white text-[11px] text-[#ff3b30]`}
+        className={`${tileClass} bg-white text-[11px] text-[#d70015]`}
       >
-        PDF
+        <span aria-hidden="true" className="before:content-['PDF']" />
         <DockLabel>Resume</DockLabel>
       </button>
-      <span aria-hidden="true" className="mx-0.5 h-9 w-px bg-line" />
+      <span aria-hidden="true" className="mx-0.5 hidden h-9 w-px bg-line sm:block" />
       <a
         aria-label="GitHub"
         href={profile.links.github.href}
@@ -87,7 +89,7 @@ export function Dock({ view, onChange, onOpen, inert }: {
         rel="noopener noreferrer"
         className={`${tileClass} bg-[#0a66c2] text-lg text-white`}
       >
-        in
+        <span aria-hidden="true" className="before:content-['in']" />
         <DockLabel>LinkedIn</DockLabel>
       </a>
       <a aria-label="Email" href={`mailto:${profile.email}`} className={`${tileClass} bg-glass-strong text-ink`}>

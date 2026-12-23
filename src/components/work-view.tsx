@@ -19,7 +19,8 @@ export function WorkView({ onOpen, onAsk, inert }: {
   const [educationStart, educationEnd] = education.dates.split(" – ");
 
   return (
-    <main inert={inert} className="@container min-w-0 flex-1 px-5 pt-[34px] pb-32 sm:px-8">
+    <main inert={inert} className="@container min-w-0 flex-1 px-5 pt-[34px]
+      pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8">
       <div className="mx-auto max-w-[72rem]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex min-w-0 items-center gap-4">
@@ -39,19 +40,17 @@ export function WorkView({ onOpen, onAsk, inert }: {
               type="button"
               key={tile.source}
               onClick={() => onOpen(tile.source)}
-              aria-label={`${tile.kicker}: ${tile.metric.value} ${tile.metric.label}`}
-              className="glass flex min-h-[198px] flex-col justify-between gap-5 rounded-2xl p-[18px]
+              className="glass flex min-h-[198px] flex-col rounded-2xl p-[18px]
                 text-left hover:bg-glass-strong"
             >
               <span className="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">{tile.kicker}</span>
-              <span>
-                <span className="block text-[52px] leading-none font-semibold tracking-[-0.04em] text-accent">
-                  {tile.metric.value}
-                </span>
-                <span className="mt-1.5 block text-[13px] leading-snug text-muted">{tile.metric.label}</span>
-                <span className="mt-2.5 block text-[13.5px] font-semibold">
-                  {"stack" in tile.item ? `${tile.item.stack.slice(0, 3).join(" · ")} ↗` : tile.item.org}
-                </span>
+              <span className="min-h-5 flex-1" />
+              <span className="block text-[52px] leading-none font-semibold tracking-[-0.04em] text-accent">
+                {tile.metric.value}
+              </span>
+              <span className="mt-1.5 block text-[13px] leading-snug text-muted @lg:min-h-[2lh]">{tile.metric.label}</span>
+              <span className="mt-2.5 block text-[13.5px] font-semibold">
+                {"stack" in tile.item ? `${tile.item.stack.slice(0, 3).join(" · ")} ↗` : tile.item.org}
               </span>
             </button>
           ))}
