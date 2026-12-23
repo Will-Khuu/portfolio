@@ -347,8 +347,16 @@ export const intros = {
 } as const;
 
 export const suggestions = [
-  "How did you avoid data leakage?",
-  "What did you do at BC Hydro?",
   "Give me the 30-second pitch",
+  "How does the Yelp recommender work?",
+  "What did you do at BC Hydro?",
+  "How did you avoid data leakage?",
+  "What is the multi-agent workspace?",
+  "What did you automate with Selenium?",
+  "How well does the RAG assistant find the right page?",
+  "What was your part in the Numerai project?",
+  "What did you build at the AI@USC hackathon?",
+  "How accurate is the activity recognition model?",
+  "What's your strongest skill?",
   "What are you looking for next?",
 ];
