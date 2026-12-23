@@ -204,9 +204,6 @@ export function Home({ initialView }: { initialView: View }) {
                 Data science and product · USC &apos;27
               </p>
               <div style={{ animationDelay: "180ms" }} className={`w-full ${arrive}`}>{composer}</div>
-              {suggestionRow && (
-                <div style={{ animationDelay: "210ms" }} className={`w-full ${arrive}`}>{suggestionRow}</div>
-              )}
               <nav
                 aria-label="Profile sections"
                 style={{ animationDelay: "240ms" }}
