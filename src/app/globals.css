@@ -132,8 +132,18 @@
   50% { box-shadow: 0 8px 30px rgba(0, 0, 0, .22), inset 0 -5px 12px rgba(0, 0, 0, .2); }
 }
 @keyframes blink { 50% { opacity: 0; } }
+.suggestions {
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+}
+.suggestions::-webkit-scrollbar { display: none; }
+@keyframes suggestions-scroll { to { transform: translateX(-33.3333%); } }
+.suggestions-track { animation: suggestions-scroll 40s linear infinite; }
+.suggestions:hover .suggestions-track,
+.suggestions:focus-within .suggestions-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .orb-glow, .cursor { animation: none; }
+  .suggestions-track { animation: none; }
 }
 .hide-scrollbar { scrollbar-width: none; }
 .hide-scrollbar::-webkit-scrollbar { display: none; }

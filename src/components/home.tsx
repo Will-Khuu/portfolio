@@ -20,10 +20,6 @@ const icons = {
 };
 const quickPanels: IntroPanel[] = ["projects", "experience", "skills", "resume", "contact"];
 const modeLabels: Record<Mode, string> = { default: "William-1", deep: "Deep dive", recruiter: "Recruiter" };
-const featured = profile.featured.map((id) => {
-  if (id.startsWith("projects/")) return profile.projects.find((project) => `projects/${project.slug}` === id);
-  return profile.experience.find((job) => `experience/${job.slug}` === id);
-});
 
 export function Home({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
@@ -110,6 +106,13 @@ export function Home({ initialView }: { initialView: View }) {
     lastVisitorPanelAt.current = Date.now();
   }
 
+  function goHome() {
+    choosePanel(null);
+    chat.reset();
+    setHasStarted(true);
+    showView("ask");
+  }
+
   const limitNote = (
     <p className="text-sm text-muted">
       That&apos;s all the questions for now. Email me at <a href={`mailto:${profile.email}`}>{profile.email}</a>.
@@ -131,7 +134,14 @@ export function Home({ initialView }: { initialView: View }) {
 
   return (
     <>
-      <MenuBar view={view} onChange={showView} onOpen={openIntro} inert={sheetOpen} />
+      <MenuBar
+        view={view}
+        onChange={showView}
+        onOpen={openIntro}
+        onHome={goHome}
+        homeDisabled={chat.busy}
+        inert={sheetOpen}
+      />
       <div className="flex min-h-[calc(100dvh-2.5rem)] items-start">
         {view === "work" ? (
           <WorkView onOpen={choosePanel} onAsk={() => showView("ask")} inert={sheetOpen} />
@@ -155,7 +165,7 @@ export function Home({ initialView }: { initialView: View }) {
                 style={{ animationDelay: "120ms" }}
                 className={`text-[15px] text-muted ${arrive}`}
               >
-                Data science and product · USC &apos;27 · answers only from my resume and projects
+                Data science and product · USC &apos;27
               </p>
               <div style={{ animationDelay: "180ms" }} className={`w-full ${arrive}`}>{composer}</div>
               <nav
@@ -174,20 +184,9 @@ export function Home({ initialView }: { initialView: View }) {
                   </button>
                 ))}
               </nav>
-              <div
-                style={{ animationDelay: "300ms" }}
-                className={`mt-5 grid w-full gap-6 sm:grid-cols-3 ${arrive}`}
-              >
-                {featured.map((item) => item && (
-                  <div key={item.slug}>
-                    <p className="text-xl font-semibold text-accent">{item.metrics[0].value}</p>
-                    <p className="text-[12.5px] text-muted">{item.metrics[0].label} · {item.shortName}</p>
-                  </div>
-                ))}
-              </div>
             </div>
             <p className="fixed bottom-6 left-[22px] hidden text-xs text-muted lg:block">
-              William-1 is an AI version of me.<br />My resume and project write-ups are the source of truth.
+              William-1 is an AI version of me.
             </p>
           </main>
         ) : (
@@ -198,9 +197,7 @@ export function Home({ initialView }: { initialView: View }) {
                   bg-bg/80 py-5 backdrop-blur"
               >
                 <h1 className="text-sm font-semibold">
-                  William-1 <span className="hidden text-[12.5px] font-normal text-muted xl:inline">
-                    · answers from my resume and projects
-                  </span>
+                  William-1
                 </h1>
                 <div className="flex items-center gap-3">
                   <div
@@ -270,21 +267,6 @@ export function Home({ initialView }: { initialView: View }) {
                               </span>
                             ))}
                           </div>
-                          {message.sources.length > 0 && (
-                            <div className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-[11.5px] text-muted">
-                              <span>sources</span>
-                              {message.sources.map((id) => (
-                                <button
-                                  type="button"
-                                  key={id}
-                                  onClick={() => choosePanel(id)}
-                                  className="max-w-full rounded-md border border-line px-2 py-0.5 break-all hover:text-ink"
-                                >
-                                  {id}
-                                </button>
-                              ))}
-                            </div>
-                          )}
                           {message.panel && (() => {
                             const id = message.panel;
                             const label = panelLabel(id);
@@ -314,23 +296,34 @@ export function Home({ initialView }: { initialView: View }) {
               </section>
               <footer className="sticky bottom-0 bg-bg/80 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
                 {!limitReached && (
-                  <div className="mb-3 flex flex-wrap gap-2">
-                    {unaskedSuggestions.map((text) => (
-                      <button
-                        type="button"
-                        key={text}
-                        disabled={chat.busy}
-                        onClick={() => submit(text)}
-                        className="rounded-full border border-line px-3 py-1.5 text-[12.5px]
-                          text-muted hover:text-ink disabled:opacity-40"
-                      >
-                        {text}
-                      </button>
-                    ))}
+                  <div className="suggestions mb-3 overflow-x-auto">
+                    <div className={`flex w-max ${unaskedSuggestions.length >= 3 ? "suggestions-track" : ""}`}>
+                      {(unaskedSuggestions.length >= 3 ? [0, 1, 2] : [0]).map((copy) => (
+                        <div
+                          key={copy}
+                          aria-hidden={copy > 0 || undefined}
+                          className="flex shrink-0 gap-2 pr-2"
+                        >
+                          {unaskedSuggestions.map((text) => (
+                            <button
+                              type="button"
+                              key={text}
+                              tabIndex={copy > 0 ? -1 : undefined}
+                              disabled={chat.busy}
+                              onClick={() => submit(text)}
+                              className="rounded-full border border-line px-3 py-1.5 text-[12.5px]
+                                text-muted hover:text-ink disabled:opacity-40"
+                            >
+                              {text}
+                            </button>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
                 {composer}
-                <p id={noteId} className="sr-only">William-1 is an AI version of me. My resume and project write-ups are the source of truth.</p>
+                <p id={noteId} className="sr-only">William-1 is an AI version of me.</p>
               </footer>
             </div>
           </main>

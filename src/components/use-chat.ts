@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { intros } from "@/content/profile";
-import { panelLabel, type IntroPanel, type PanelId, type SourceId } from "@/content/sources";
+import { panelLabel, type IntroPanel, type PanelId } from "@/content/sources";
 import type { Mode } from "@/lib/chat-guards";
-import { parseCite } from "@/lib/cite";
+import { parseShowPanel } from "@/lib/show-panel";
 import { buildHistory } from "@/lib/history";
 
 export type UserMessage = { role: "user"; content: string };
-export type AssistantMessage = { role: "assistant"; content: string; sources: SourceId[]; panel: PanelId | null };
+export type AssistantMessage = { role: "assistant"; content: string; panel: PanelId | null };
 export type Message = UserMessage | AssistantMessage;
 
 const failure = "Something went wrong. Try again.";
@@ -67,7 +67,7 @@ export function useChat(options: {
     setBusy(true);
     const question: UserMessage = { role: "user", content: text.trim().slice(0, 500) };
     const prior = buildHistory(messages, text);
-    setMessages([...messages, question, { role: "assistant", content: "", sources: [], panel: null }]);
+    setMessages([...messages, question, { role: "assistant", content: "", panel: null }]);
     setInput("");
     const nextCount = Math.max(count, readCount()) + 1;
     setSessionCount(nextCount);
@@ -80,7 +80,7 @@ export function useChat(options: {
       }));
     };
     let hasReply = false;
-    let citeSeen = false;
+    let panelSeen = false;
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     try {
       const response = await fetch("/api/chat", {
@@ -114,14 +114,14 @@ export function useChat(options: {
           const text = event.text;
           hasReply ||= text.length > 0;
           update((message) => ({ ...message, content: message.content + text }));
-        } else if (event.type === "cite") {
-          if (citeSeen) return;
-          citeSeen = true;
-          const cite = parseCite(event);
-          if (cite) {
+        } else if (event.type === "panel") {
+          if (panelSeen) return;
+          panelSeen = true;
+          const panel = parseShowPanel(event);
+          if (panel) {
             hasReply = true;
-            update((message) => ({ ...message, ...cite }));
-            if (cite.panel) options.onPanel(cite.panel, askedAt);
+            update((message) => ({ ...message, panel }));
+            options.onPanel(panel, askedAt);
           }
         } else if (event.type === "error") {
           const message = "error" in event && typeof event.error === "string" ? event.error : failure;
@@ -152,7 +152,6 @@ export function useChat(options: {
       update(() => ({
         role: "assistant",
         content: error instanceof Error ? error.message : failure,
-        sources: [],
         panel: null,
       }));
     } finally {
@@ -169,7 +168,7 @@ export function useChat(options: {
     setMessages((current) => [
       ...current,
       { role: "user", content: panelLabel(id).title },
-      { role: "assistant", content: intros[id], sources: [], panel: id },
+      { role: "assistant", content: intros[id], panel: id },
     ]);
     options.onPanel(id, Date.now());
   }
