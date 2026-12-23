@@ -301,7 +301,7 @@ export const profile: Profile = {
       bullets: [
         "Built with three teammates at the AI@USC hackathon: a React and Express app on PostgreSQL where students ask and answer questions about USC classes",
         "The app uses AI to write a cited summary of each class from student answers, suggest a classmate worth messaging, and moderate posts before they save",
-        "My part included the suggestions that point students to classmates to message when a search or class page has nothing to read yet",
+        "All four of us worked on the features together",
         "The team's app is covered by 102 API tests that run the real Express app against an isolated PostgreSQL schema",
       ],
       links: [{ label: "Live demo", href: "https://trojanclassmates.vercel.app" }],
