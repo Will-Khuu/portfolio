@@ -19,7 +19,8 @@ const icons = {
   about: User, projects: FolderCode, experience: Briefcase, skills: Wrench, resume: FileText, contact: Mail,
 };
 const quickPanels: IntroPanel[] = ["projects", "experience", "skills", "resume", "contact"];
-const modeLabels: Record<Mode, string> = { default: "William-1", deep: "Deep dive", recruiter: "Recruiter" };
+const landingPlaceholders = ["What's the project you're proudest of?", ...suggestions];
+const modeLabels:Record<Mode, string> = { default: "William-1", deep: "Deep dive", recruiter: "Recruiter" };
 
 export function Home({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
@@ -55,6 +56,13 @@ export function Home({ initialView }: { initialView: View }) {
   const unaskedSuggestions = suggestions.filter((text) => {
     return !chat.messages.some((message) => message.role === "user" && message.content === text);
   });
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+
+  useEffect(() => {
+    if (!landing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setPlaceholderIndex((index) => index + 1), 3000);
+    return () => window.clearInterval(timer);
+  }, [landing]);
 
   useEffect(() => {
     function restoreView() {
@@ -124,7 +132,7 @@ export function Home({ initialView }: { initialView: View }) {
       onChange={chat.setInput}
       onSubmit={() => submit(chat.input)}
       disabled={chat.busy}
-      placeholder={landing ? "What's the project you're proudest of?" : "Ask a follow-up…"}
+      placeholder={landing ? landingPlaceholders[placeholderIndex % landingPlaceholders.length] : "Ask a follow-up…"}
       mode={mode}
       onMode={setMode}
       showModePicker={landing}
