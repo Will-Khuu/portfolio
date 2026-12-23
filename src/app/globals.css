@@ -1,27 +1,140 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-body {
-  background: white;
-  color: var(--color-zinc-600);
-  font-family: var(--font-geist-sans), sans-serif;
-  line-height: 1.75;
+:root,
+:root[data-theme="light"] {
+  --bg: #f6f5f2;
+  --glow: #ffffff;
+  --surface: #ffffff;
+  --line: rgba(0, 0, 0, .08);
+  --glass: rgba(255, 255, 255, .7);
+  --glass-strong: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --faint: #a1a1a6;
+  --accent: #059669;
+  --accent-tint: rgba(5, 150, 105, .08);
+  --inverse: #1d1d1f;
+  --inverse-ink: #ffffff;
   color-scheme: light;
 }
 
-a {
-  color: #1d4ed8;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+:root[data-theme="dark"] {
+  --bg: #0d0d0f;
+  --glow: rgba(255, 255, 255, .08);
+  --surface: #161618;
+  --line: rgba(255, 255, 255, .09);
+  --glass: rgba(255, 255, 255, .06);
+  --glass-strong: rgba(255, 255, 255, .1);
+  --ink: #f5f5f7;
+  --muted: #8e8e93;
+  --faint: #5f5f66;
+  --accent: #34d399;
+  --accent-tint: rgba(52, 211, 153, .1);
+  --inverse: #f5f5f7;
+  --inverse-ink: #0d0d0f;
+  color-scheme: dark;
 }
 
-button { cursor: pointer; }
-
-:focus-visible {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 4px;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0d0d0f;
+    --glow: rgba(255, 255, 255, .08);
+    --surface: #161618;
+    --line: rgba(255, 255, 255, .09);
+    --glass: rgba(255, 255, 255, .06);
+    --glass-strong: rgba(255, 255, 255, .1);
+    --ink: #f5f5f7;
+    --muted: #8e8e93;
+    --faint: #5f5f66;
+    --accent: #34d399;
+    --accent-tint: rgba(52, 211, 153, .1);
+    --inverse: #f5f5f7;
+    --inverse-ink: #0d0d0f;
+    color-scheme: dark;
+  }
 }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-inverse: var(--inverse);
+  --color-inverse-ink: var(--inverse-ink);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --animate-arrive: arrive 400ms both;
+}
+@layer base {
+  body {
+    background: radial-gradient(ellipse 70% 50% at 50% -10%, var(--glow), transparent 70%), var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+@layer components {
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line);
+  }
+}
+.orb {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #c7c7cc 50%, #6e6e73);
+  color: #1d1d1f;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 50px rgba(255, 255, 255, .14), inset 0 -5px 12px rgba(0, 0, 0, .2);
+}
+:root:not([data-theme="dark"]) .orb {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .12), inset 0 -5px 12px rgba(0, 0, 0, .2);
+}
+.orb-glow { animation: orb-glow 4s ease-in-out infinite; }
+:root:not([data-theme="dark"]) .orb-glow { animation-name: orb-glow-light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .orb {
+    box-shadow: 0 0 50px rgba(255, 255, 255, .14), inset 0 -5px 12px rgba(0, 0, 0, .2);
+  }
+  :root:not([data-theme]) .orb-glow { animation-name: orb-glow; }
+}
+.cursor {
+  display: inline-block;
+  width: .08em;
+  height: .85em;
+  background: currentColor;
+  margin-left: .08em;
+  vertical-align: -.02em;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes orb-glow {
+  0%, 100% { box-shadow: 0 0 50px rgba(255, 255, 255, .10), inset 0 -5px 12px rgba(0, 0, 0, .2); }
+  50% { box-shadow: 0 0 50px rgba(255, 255, 255, .22), inset 0 -5px 12px rgba(0, 0, 0, .2); }
+}
+@keyframes orb-glow-light {
+  0%, 100% { box-shadow: 0 8px 30px rgba(0, 0, 0, .10), inset 0 -5px 12px rgba(0, 0, 0, .2); }
+  50% { box-shadow: 0 8px 30px rgba(0, 0, 0, .22), inset 0 -5px 12px rgba(0, 0, 0, .2); }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .orb-glow, .cursor { animation: none; }
+}
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

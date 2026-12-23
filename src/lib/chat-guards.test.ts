@@ -30,3 +30,10 @@ test("rolling hourly limit", () => {
   assert.equal(rateLimit(timestamps, now + 3_600_000 - 1).allowed, false);
   assert.equal(rateLimit(timestamps, now + 3_600_000).allowed, true);
 });
+
+test("answer modes accept deep and omitted mode, and reject unknown modes", () => {
+  const messages = [{ role: "user", content: "Projects?" }];
+  assert.equal(validBody({ messages, mode: "deep" }), true);
+  assert.equal(validBody({ messages }), true);
+  assert.equal(validBody({ messages, mode: "pirate" }), false);
+});

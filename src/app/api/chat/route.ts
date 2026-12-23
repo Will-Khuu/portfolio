@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { sections } from "@/components/cards";
+import { sourceIds, panelIds } from "@/content/sources";
+import { parseCite } from "@/lib/cite";
 import { rateLimit, validBody } from "@/lib/chat-guards";
 import { systemPrompt } from "@/lib/prompt";
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return Response.json({ error: "Chat is not configured" }, { status: 500 });
   const messages = body.messages;
+  const mode = body.mode ?? "default";
   const abort = new AbortController();
   const stream = new ReadableStream({
     async start(controller) {
@@ -35,18 +37,40 @@ export async function POST(request: Request) {
       const send = (event: object) => { if (!abort.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n")); };
       try {
         const client = new Anthropic({ apiKey, maxRetries: 0 });
-        let cardSent = false;
+        let citeSeen = false;
         const reply = client.messages.stream({
-          model: "claude-haiku-5-5", max_tokens: 600, system: systemPrompt(), messages,
-          tools: [{ name: "show_card", description: "Open one of the cards on William's page.", input_schema: { type: "object", properties: { section: { type: "string", enum: [...sections] } }, required: ["section"], additionalProperties: false } }],
+          model: "claude-haiku-5-5",
+          max_tokens: 2000,
+          output_config: { effort: "low" },
+          system: systemPrompt(mode),
+          messages,
+          tools: [{
+            name: "cite",
+            description: "Show which parts of William's profile the answer used, " +
+              "and optionally open one in the side panel.",
+            input_schema: {
+              type: "object",
+              properties: {
+                sources: {
+                  type: "array",
+                  items: { type: "string", enum: [...sourceIds] },
+                  minItems: 1,
+                  maxItems: 4,
+                },
+                panel: { type: "string", enum: [...panelIds] },
+              },
+              required: ["sources"],
+              additionalProperties: false,
+            },
+          }],
         }, { signal: abort.signal });
         reply.on("text", (text) => send({ type: "text", text }));
         reply.on("contentBlock", (block) => {
-          if (cardSent || block.type !== "tool_use" || block.name !== "show_card") return;
-          const input = block.input;
-          if (!input || typeof input !== "object" || !("section" in input)) return;
-          const section = sections.find((section) => section === input.section);
-          if (section) { cardSent = true; send({ type: "card", section }); }
+          const isFirstCite = !citeSeen && block.type === "tool_use" && block.name === "cite";
+          if (!isFirstCite) return;
+          citeSeen = true;
+          const cite = parseCite(block.input);
+          if (cite) send({ type: "cite", ...cite });
         });
         await reply.finalMessage();
         send({ type: "done" });
