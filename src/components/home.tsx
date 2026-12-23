@@ -132,6 +132,34 @@ export function Home({ initialView }: { initialView: View }) {
     />
   );
 
+  const suggestionRow = limitReached ? null : (
+    <div className="suggestions w-full overflow-x-auto">
+      <div className={`flex w-max ${unaskedSuggestions.length >= 3 ? "suggestions-track" : ""}`}>
+        {(unaskedSuggestions.length >= 3 ? [0, 1, 2] : [0]).map((copy) => (
+          <div
+            key={copy}
+            aria-hidden={copy > 0 || undefined}
+            className="flex shrink-0 gap-2 pr-2"
+          >
+            {unaskedSuggestions.map((text) => (
+              <button
+                type="button"
+                key={text}
+                tabIndex={copy > 0 ? -1 : undefined}
+                disabled={chat.busy}
+                onClick={() => submit(text)}
+                className="rounded-full border border-line px-3 py-1.5 text-[12.5px]
+                  text-muted hover:text-ink disabled:opacity-40"
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <MenuBar
@@ -168,6 +196,9 @@ export function Home({ initialView }: { initialView: View }) {
                 Data science and product · USC &apos;27
               </p>
               <div style={{ animationDelay: "180ms" }} className={`w-full ${arrive}`}>{composer}</div>
+              {suggestionRow && (
+                <div style={{ animationDelay: "210ms" }} className={`w-full ${arrive}`}>{suggestionRow}</div>
+              )}
               <nav
                 aria-label="Profile sections"
                 style={{ animationDelay: "240ms" }}
@@ -295,33 +326,7 @@ export function Home({ initialView }: { initialView: View }) {
                 ))}
               </section>
               <footer className="sticky bottom-0 bg-bg/80 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
-                {!limitReached && (
-                  <div className="suggestions mb-3 overflow-x-auto">
-                    <div className={`flex w-max ${unaskedSuggestions.length >= 3 ? "suggestions-track" : ""}`}>
-                      {(unaskedSuggestions.length >= 3 ? [0, 1, 2] : [0]).map((copy) => (
-                        <div
-                          key={copy}
-                          aria-hidden={copy > 0 || undefined}
-                          className="flex shrink-0 gap-2 pr-2"
-                        >
-                          {unaskedSuggestions.map((text) => (
-                            <button
-                              type="button"
-                              key={text}
-                              tabIndex={copy > 0 ? -1 : undefined}
-                              disabled={chat.busy}
-                              onClick={() => submit(text)}
-                              className="rounded-full border border-line px-3 py-1.5 text-[12.5px]
-                                text-muted hover:text-ink disabled:opacity-40"
-                            >
-                              {text}
-                            </button>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                {suggestionRow && <div className="mb-3">{suggestionRow}</div>}
                 {composer}
                 <p id={noteId} className="sr-only">William-1 is an AI version of me.</p>
               </footer>
