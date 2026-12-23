@@ -54,7 +54,7 @@ export function Home({ initialView }: { initialView: View }) {
   const loadingIndex = chat.busy ? chat.messages.length - 1 : -1;
   const unaskedSuggestions = suggestions.filter((text) => {
     return !chat.messages.some((message) => message.role === "user" && message.content === text);
-  }).slice(0, 3);
+  });
 
   useEffect(() => {
     function restoreView() {
