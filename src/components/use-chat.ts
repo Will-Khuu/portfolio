@@ -32,7 +32,10 @@ function subscribe(notify: () => void) {
   return () => window.removeEventListener("storage", notify);
 }
 
-export function useChat(options: { onPanel: (id: PanelId, askedAt: number) => void }): {
+export function useChat(options: {
+  onPanel: (id: PanelId, askedAt: number) => void;
+  onQuery(): void;
+}): {
   messages: Message[];
   input: string;
   setInput(v: string): void;
@@ -171,8 +174,12 @@ export function useChat(options: { onPanel: (id: PanelId, askedAt: number) => vo
     options.onPanel(id, Date.now());
   }
 
-  const openPanel = useEffectEvent(chip);
+  const openPanel = useEffectEvent((id: IntroPanel) => {
+    options.onQuery();
+    chip(id);
+  });
   const submitQuery = useEffectEvent((question: string) => {
+    options.onQuery();
     void submit(question, "default");
   });
 

@@ -1,8 +1,14 @@
 import { profile } from "@/content/profile";
 import type { IntroPanel } from "@/content/sources";
 import { ThemeToggle } from "./theme-toggle";
+import type { View } from "./view-switch";
 
-export function MenuBar({ onOpen, inert }: { onOpen: (id: IntroPanel) => void; inert: boolean }) {
+export function MenuBar({ view, onChange, onOpen, inert }: {
+  view: View;
+  onChange(view: View): void;
+  onOpen(id: IntroPanel): void;
+  inert: boolean;
+}) {
   return (
     <header
       inert={inert}
@@ -15,7 +21,17 @@ export function MenuBar({ onOpen, inert }: { onOpen: (id: IntroPanel) => void; i
         </span>
         <span className="font-semibold">William AI</span>
         <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-5">
-          <button type="button" aria-current="page" className="text-ink">Ask</button>
+          {(["ask", "work"] as const).map((item) => (
+            <button
+              type="button"
+              key={item}
+              aria-current={view === item ? "page" : undefined}
+              onClick={() => onChange(item)}
+              className={view === item ? "text-ink" : "text-muted hover:text-ink"}
+            >
+              {item === "ask" ? "Ask" : "Work"}
+            </button>
+          ))}
           <button type="button" onClick={() => onOpen("about")} className="text-muted hover:text-ink">About</button>
           <button type="button" onClick={() => onOpen("contact")} className="text-muted hover:text-ink">
             Contact

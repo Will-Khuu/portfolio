@@ -7,10 +7,13 @@ import { panelLabel, type IntroPanel, type PanelId } from "@/content/sources";
 import { modes, type Mode } from "@/lib/chat-guards";
 import { stripMarkdown } from "@/lib/history";
 import { Composer } from "./composer";
+import { Dock } from "./dock";
 import { MenuBar } from "./menu-bar";
 import { Orb } from "./orb";
 import { Panel, useIsDesktop } from "./panel";
 import { useChat } from "./use-chat";
+import { ViewSwitch, type View } from "./view-switch";
+import { WorkView } from "./work-view";
 
 const icons = {
   about: User, projects: FolderCode, experience: Briefcase, skills: Wrench, resume: FileText, contact: Mail,
@@ -22,7 +25,8 @@ const featured = profile.featured.map((id) => {
   return profile.experience.find((job) => `experience/${job.slug}` === id);
 });
 
-export function Home() {
+export function Home({ initialView }: { initialView: View }) {
+  const [view, setView] = useState<View>(initialView);
   const [mode, setMode] = useState<Mode>("default");
   const [panel, setPanel] = useState<PanelId | null>(null);
   const panelOpener = useRef<HTMLElement | null>(null);
@@ -32,6 +36,9 @@ export function Home() {
   const isDesktop = useIsDesktop();
   const sheetOpen = panel !== null && !isDesktop;
   const chat = useChat({
+    onQuery() {
+      showView("ask");
+    },
     onPanel(id, askedAt) {
       if (lastVisitorPanelAt.current > askedAt) return;
       if (panelRef.current === null) {
@@ -44,6 +51,7 @@ export function Home() {
   });
   const noteId = useId();
   const landing = chat.messages.length === 0;
+  const showDock = view === "work" || landing;
   const arrive = !hasStarted ? "motion-safe:animate-arrive" : "";
   const limitReached = chat.count >= 4;
   const canAsk = !chat.busy && !limitReached;
@@ -53,6 +61,15 @@ export function Home() {
   }).slice(0, 3);
 
   useEffect(() => {
+    function restoreView() {
+      const params = new URLSearchParams(window.location.search);
+      setView(params.get("view") === "work" ? "work" : "ask");
+    }
+    window.addEventListener("popstate", restoreView);
+    return () => window.removeEventListener("popstate", restoreView);
+  }, []);
+
+  useEffect(() => {
     const opener = panelOpener.current;
     const shouldRestore = panel === null && opener !== null;
     if (!shouldRestore) return;
@@ -60,7 +77,18 @@ export function Home() {
     panelOpener.current = null;
   }, [panel]);
 
+  function showView(next: View) {
+    setView(next);
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get("view") === "work") === (next === "work")) return;
+    if (next === "work") url.searchParams.set("view", "work");
+    else url.searchParams.delete("view");
+    window.history.pushState(window.history.state, "", url);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function submit(text: string) {
+    showView("ask");
     setHasStarted(true);
     void chat.submit(text, mode);
   }
@@ -68,7 +96,7 @@ export function Home() {
   function openIntro(id: IntroPanel) {
     setHasStarted(true);
     choosePanel(id);
-    chat.chip(id);
+    if (view === "ask") chat.chip(id);
   }
 
   function choosePanel(id: PanelId | null) {
@@ -103,62 +131,65 @@ export function Home() {
 
   return (
     <>
-      <MenuBar onOpen={openIntro} inert={sheetOpen} />
-      {landing ? (
-        <main
-          inert={sheetOpen}
-          className="flex min-h-[calc(100dvh-2.5rem)] items-center justify-center px-5 py-12 sm:pb-20"
-        >
-          <div className="flex w-full max-w-[44rem] flex-col items-center gap-[22px] text-center">
-            <div className={arrive}><Orb size={96} glow /></div>
-            <h1
-              style={{ animationDelay: "60ms" }}
-              className={`text-[clamp(2.75rem,7vw,4.5rem)] leading-none font-semibold tracking-[-0.04em] ${arrive}`}
-            >
-              William AI<span className="cursor" aria-hidden="true" />
-            </h1>
-            <p
-              id={noteId}
-              style={{ animationDelay: "120ms" }}
-              className={`text-[15px] text-muted ${arrive}`}
-            >
-              Data science and product · USC &apos;27 · answers only from my resume
-            </p>
-            <div style={{ animationDelay: "180ms" }} className={`w-full ${arrive}`}>{composer}</div>
-            <nav
-              aria-label="Profile sections"
-              style={{ animationDelay: "240ms" }}
-              className={`flex flex-wrap justify-center gap-1 ${arrive}`}
-            >
-              {quickPanels.map((id) => (
-                <button
-                  type="button"
-                  key={id}
-                  onClick={() => openIntro(id)}
-                  className="glass rounded-[10px] px-3.5 py-2 text-[13px] hover:bg-glass-strong"
-                >
-                  {panelLabel(id).title}
-                </button>
-              ))}
-            </nav>
-            <div
-              style={{ animationDelay: "300ms" }}
-              className={`mt-5 grid w-full gap-6 sm:grid-cols-3 ${arrive}`}
-            >
-              {featured.map((item) => item && (
-                <div key={item.slug}>
-                  <p className="text-xl font-semibold text-accent">{item.metrics[0].value}</p>
-                  <p className="text-[12.5px] text-muted">{item.metrics[0].label} · {item.shortName}</p>
-                </div>
-              ))}
+      <MenuBar view={view} onChange={showView} onOpen={openIntro} inert={sheetOpen} />
+      <div className="flex min-h-[calc(100dvh-2.5rem)] items-start">
+        {view === "work" ? (
+          <WorkView onOpen={choosePanel} onAsk={() => showView("ask")} inert={sheetOpen} />
+        ) : landing ? (
+          <main
+            inert={sheetOpen}
+            className="flex min-h-[calc(100dvh-2.5rem)] min-w-0 flex-1 items-center justify-center px-5 pt-12 pb-32"
+          >
+            <div className="flex w-full max-w-[44rem] flex-col items-center gap-[22px] text-center">
+              <ViewSwitch view="ask" onChange={showView} />
+              <div className={arrive}><Orb size={96} glow /></div>
+              <h1
+                style={{ animationDelay: "60ms" }}
+                className={`text-[clamp(2.75rem,7vw,4.5rem)] leading-none font-semibold tracking-[-0.04em] ${arrive}`}
+              >
+                William AI<span className="cursor" aria-hidden="true" />
+              </h1>
+              <p
+                id={noteId}
+                style={{ animationDelay: "120ms" }}
+                className={`text-[15px] text-muted ${arrive}`}
+              >
+                Data science and product · USC &apos;27 · answers only from my resume
+              </p>
+              <div style={{ animationDelay: "180ms" }} className={`w-full ${arrive}`}>{composer}</div>
+              <nav
+                aria-label="Profile sections"
+                style={{ animationDelay: "240ms" }}
+                className={`flex flex-wrap justify-center gap-1 ${arrive}`}
+              >
+                {quickPanels.map((id) => (
+                  <button
+                    type="button"
+                    key={id}
+                    onClick={() => openIntro(id)}
+                    className="glass rounded-[10px] px-3.5 py-2 text-[13px] hover:bg-glass-strong"
+                  >
+                    {panelLabel(id).title}
+                  </button>
+                ))}
+              </nav>
+              <div
+                style={{ animationDelay: "300ms" }}
+                className={`mt-5 grid w-full gap-6 sm:grid-cols-3 ${arrive}`}
+              >
+                {featured.map((item) => item && (
+                  <div key={item.slug}>
+                    <p className="text-xl font-semibold text-accent">{item.metrics[0].value}</p>
+                    <p className="text-[12.5px] text-muted">{item.metrics[0].label} · {item.shortName}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-          <p className="fixed bottom-6 left-[22px] hidden text-xs text-muted sm:block">
-            William-1 is an AI version of me.<br />My resume is the source of truth.
-          </p>
-        </main>
-      ) : (
-        <div className="flex min-h-[calc(100dvh-2.5rem)] items-start">
+            <p className="fixed bottom-6 left-[22px] hidden text-xs text-muted lg:block">
+              William-1 is an AI version of me.<br />My resume is the source of truth.
+            </p>
+          </main>
+        ) : (
           <main inert={sheetOpen} className="min-w-0 flex-1 px-5">
             <div className="mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full max-w-[46rem] flex-col">
               <div
@@ -302,18 +333,19 @@ export function Home() {
               </footer>
             </div>
           </main>
-          {panel && (
-            <Panel
-              id={panel}
-              onClose={() => choosePanel(null)}
-              onOpen={choosePanel}
-              onAsk={submit}
-              canAsk={canAsk}
-              limitReached={limitReached}
-            />
-          )}
-        </div>
-      )}
+        )}
+        {panel && (
+          <Panel
+            id={panel}
+            onClose={() => choosePanel(null)}
+            onOpen={choosePanel}
+            onAsk={submit}
+            canAsk={canAsk}
+            limitReached={limitReached}
+          />
+        )}
+      </div>
+      {showDock && <Dock view={view} onChange={showView} onOpen={choosePanel} inert={sheetOpen} />}
     </>
   );
 }
