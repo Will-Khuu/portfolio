@@ -49,7 +49,6 @@ export type Profile = {
   location: string;
   about: string[];
   availability: string;
-  featured: string[];
   email: string;
   links: { github: Link; linkedin: Link };
   resumeUrl: string;
@@ -65,7 +64,6 @@ export const profile: Profile = {
   headline: "Applied Data Science master's student at USC",
   location: "Los Angeles, CA",
   availability: "Open to work · Jan 2027",
-  featured: ["projects/yelp-recommender", "experience/bc-hydro-test", "projects/rag-research-assistant"],
   about: [
     "I'm a second-year Applied Data Science master's student at USC, graduating in May 2027.",
     "I like building ML and AI tools that make people more productive, from a Yelp recommender to a multi-agent workspace I use every day.",

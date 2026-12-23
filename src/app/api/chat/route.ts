@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { sourceIds, panelIds } from "@/content/sources";
-import { parseCite } from "@/lib/cite";
+import { panelIds } from "@/content/sources";
+import { parseShowPanel } from "@/lib/show-panel";
 import { rateLimit, validBody } from "@/lib/chat-guards";
 import { systemPrompt } from "@/lib/prompt";
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       const send = (event: object) => { if (!abort.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n")); };
       try {
         const client = new Anthropic({ apiKey, maxRetries: 0 });
-        let citeSeen = false;
+        let panelSeen = false;
         const reply = client.messages.stream({
           model: "claude-haiku-5-5",
           max_tokens: 2000,
@@ -45,32 +45,25 @@ export async function POST(request: Request) {
           system: systemPrompt(mode),
           messages,
           tools: [{
-            name: "cite",
-            description: "Show which parts of William's profile the answer used, " +
-              "and optionally open one in the side panel.",
+            name: "show_panel",
+            description: "Open the most useful part of William's site in the side panel.",
             input_schema: {
               type: "object",
               properties: {
-                sources: {
-                  type: "array",
-                  items: { type: "string", enum: [...sourceIds] },
-                  minItems: 1,
-                  maxItems: 4,
-                },
                 panel: { type: "string", enum: [...panelIds] },
               },
-              required: ["sources"],
+              required: ["panel"],
               additionalProperties: false,
             },
           }],
         }, { signal: abort.signal });
         reply.on("text", (text) => send({ type: "text", text }));
         reply.on("contentBlock", (block) => {
-          const isFirstCite = !citeSeen && block.type === "tool_use" && block.name === "cite";
-          if (!isFirstCite) return;
-          citeSeen = true;
-          const cite = parseCite(block.input);
-          if (cite) send({ type: "cite", ...cite });
+          const isFirstPanel = !panelSeen && block.type === "tool_use" && block.name === "show_panel";
+          if (!isFirstPanel) return;
+          panelSeen = true;
+          const panel = parseShowPanel(block.input);
+          if (panel) send({ type: "panel", panel });
         });
         await reply.finalMessage();
         send({ type: "done" });

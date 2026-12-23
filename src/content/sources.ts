@@ -12,10 +12,6 @@ export const sourceIds: readonly SourceId[] = [
 
 export const panelIds: readonly PanelId[] = [...sourceIds, "projects", "experience"];
 
-export function isSourceId(value: unknown): value is SourceId {
-  return sourceIds.some((id) => id === value);
-}
-
 export function isPanelId(value: unknown): value is PanelId {
   return panelIds.some((id) => id === value);
 }

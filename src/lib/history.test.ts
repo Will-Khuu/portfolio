@@ -6,7 +6,7 @@ import { buildHistory, stripMarkdown } from "./history.ts";
 test("history with a long assistant reply passes validation", () => {
   const messages = buildHistory([
     { role: "user", content: "Projects?" },
-    { role: "assistant", content: "x".repeat(6000), sources: [], panel: null },
+    { role: "assistant", content: "x".repeat(6000), panel: null },
   ], "Tell me more");
   assert.equal(messages[1].content, "x".repeat(4000));
   assert.equal(validBody({ messages, mode: "default" }), true);
@@ -15,16 +15,16 @@ test("history with a long assistant reply passes validation", () => {
 test("history with an empty panel reply passes validation", () => {
   const messages = buildHistory([
     { role: "user", content: "Projects?" },
-    { role: "assistant", content: "", sources: [], panel: "projects" },
+    { role: "assistant", content: "", panel: "projects" },
   ], "Tell me more");
   assert.equal(messages[1].content, "(Opened my Projects panel.)");
   assert.equal(validBody({ messages, mode: "default" }), true);
 });
 
-test("history with an empty reply without a panel or sources passes validation", () => {
+test("history with an empty reply without a panel passes validation", () => {
   const messages = buildHistory([
     { role: "user", content: "Projects?" },
-    { role: "assistant", content: "", sources: [], panel: null },
+    { role: "assistant", content: "", panel: null },
   ], "Tell me more");
   assert.equal(messages[1].content, "(No reply.)");
   assert.equal(validBody({ messages, mode: "default" }), true);

@@ -3,10 +3,12 @@ import type { IntroPanel } from "@/content/sources";
 import { ThemeToggle } from "./theme-toggle";
 import type { View } from "./view-switch";
 
-export function MenuBar({ view, onChange, onOpen, inert }: {
+export function MenuBar({ view, onChange, onOpen, onHome, homeDisabled, inert }: {
   view: View;
   onChange(view: View): void;
   onOpen(id: IntroPanel): void;
+  onHome(): void;
+  homeDisabled: boolean;
   inert: boolean;
 }) {
   return (
@@ -16,10 +18,18 @@ export function MenuBar({ view, onChange, onOpen, inert }: {
         border-b px-3 text-[13px] sm:px-[18px]"
     >
       <div className="flex shrink-0 items-center gap-2 sm:gap-5">
-        <span className="grid size-5 place-items-center rounded-[5px] bg-inverse text-[9px] font-bold text-inverse-ink">
-          WK
-        </span>
-        <span className="font-semibold">William AI</span>
+        <button
+          type="button"
+          onClick={onHome}
+          disabled={homeDisabled}
+          aria-label="William AI home"
+          className="flex items-center gap-2 disabled:cursor-default"
+        >
+          <span className="grid size-5 place-items-center rounded-[5px] bg-inverse text-[9px] font-bold text-inverse-ink">
+            WK
+          </span>
+          <span className="font-semibold">William AI</span>
+        </button>
         <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-5">
           {(["ask", "work"] as const).map((item) => (
             <button
