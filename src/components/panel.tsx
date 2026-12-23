@@ -141,7 +141,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
                   className="inline-flex items-center gap-2 rounded-full bg-inverse px-4 py-2
                     text-inverse-ink no-underline"
                 >
-                  <GitHubMark className="size-4" />
+                  {link.href.startsWith("https://github.com/") && <GitHubMark className="size-4" />}
                   {link.label}
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>

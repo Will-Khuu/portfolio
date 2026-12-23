@@ -155,7 +155,7 @@ export function Home({ initialView }: { initialView: View }) {
                 style={{ animationDelay: "120ms" }}
                 className={`text-[15px] text-muted ${arrive}`}
               >
-                Data science and product · USC &apos;27 · answers only from my resume
+                Data science and product · USC &apos;27 · answers only from my resume and projects
               </p>
               <div style={{ animationDelay: "180ms" }} className={`w-full ${arrive}`}>{composer}</div>
               <nav
@@ -187,7 +187,7 @@ export function Home({ initialView }: { initialView: View }) {
               </div>
             </div>
             <p className="fixed bottom-6 left-[22px] hidden text-xs text-muted lg:block">
-              William-1 is an AI version of me.<br />My resume is the source of truth.
+              William-1 is an AI version of me.<br />My resume and project write-ups are the source of truth.
             </p>
           </main>
         ) : (
@@ -199,7 +199,7 @@ export function Home({ initialView }: { initialView: View }) {
               >
                 <h1 className="text-sm font-semibold">
                   William-1 <span className="hidden text-[12.5px] font-normal text-muted xl:inline">
-                    · answers from my resume
+                    · answers from my resume and projects
                   </span>
                 </h1>
                 <div className="flex items-center gap-3">
@@ -330,7 +330,7 @@ export function Home({ initialView }: { initialView: View }) {
                   </div>
                 )}
                 {composer}
-                <p id={noteId} className="sr-only">William-1 is an AI version of me. My resume is the source of truth.</p>
+                <p id={noteId} className="sr-only">William-1 is an AI version of me. My resume and project write-ups are the source of truth.</p>
               </footer>
             </div>
           </main>
