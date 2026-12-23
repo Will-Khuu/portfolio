@@ -239,7 +239,7 @@ export const profile: Profile = {
         "Time-ordered split with a 100-day gap",
         "LightGBM on all features",
         "Choose on 2019–2022, score 2023+ once",
-        "Live tournament submission",
+        "Live submission (earlier model)",
       ],
       highlight: "0.0266 mean CORR on 192 test weeks, scored once",
       name: "Numerai Stock Return Prediction",
@@ -248,9 +248,10 @@ export const profile: Profile = {
       summary: "A DSCI 550 group project that predicts how stocks will rank on future returns from anonymized features.",
       bullets: [
         "Group project with three classmates for DSCI 550, predicting each stock's relative return over the next 60 business days from up to 1,039 anonymized features",
-        "Built our evaluation protocol: every model choice made on 2019–2022 data, then one scored run on 192 test weeks (Jan. 2023 – Sep. 2026) with 13-week block-bootstrap intervals",
-        "Our pick scored 0.0266 mean CORR (95% interval 0.0197–0.0331) and was positive in 176 of 192 weeks, about double the small LightGBM baseline's 0.0134",
-        "Submitted the final model's live predictions to Numerai tournament round 1414",
+        "My part was the evaluation protocol, the final results table and the live submission; teammates built the data harness, baselines, LightGBM experiments and ensembles",
+        "The protocol makes the final picks (single model, ensemble, neutralization) on 2019–2022 data, then scores them once on 192 test weeks (Jan. 2023 – Sep. 2026) with 13-week block-bootstrap intervals",
+        "Our pick scored 0.0266 mean CORR (95% interval 0.0197–0.0331) and was positive in 176 of 192 weeks: 0.0132 above the small LightGBM baseline, but below Numerai's benchmark (0.0332)",
+        "Submitted live predictions from our earlier 50%-neutralized model to Numerai tournament round 1414",
       ],
       links: [],
     },
@@ -272,7 +273,7 @@ export const profile: Profile = {
       name: "Dating App Review Triage",
       dates: "Aug. 2026",
       stack: ["Python", "PyTorch", "Gradio"],
-      summary: "A PyTorch model that reads dating app reviews, flags sentiment, safety and billing issues, and routes each review to the right team.",
+      summary: "A PyTorch model that reads dating app reviews, flags sentiment, safety and billing issues, and routes each review to a support team.",
       bullets: [
         "Trains a multi-task BiLSTM in PyTorch that predicts sentiment, a safety flag and a billing flag from review text, then routes each review to a support queue",
         "Raised sentiment macro F1 to 0.849 from 0.759 for VADER on Tinder and Bumble reviews, after dropping 199 duplicates so the 1,801 remaining reviews couldn't leak across splits",
@@ -284,7 +285,7 @@ export const profile: Profile = {
     {
       slug: "trojan-exchange",
       shortName: "Trojan Exchange",
-      metrics: [{ value: "102", label: "API tests against a real PostgreSQL schema" }],
+      metrics: [{ value: "102", label: "API tests in the team's app, run against an isolated PostgreSQL schema" }],
       pipeline: [
         "Class question",
         "Student answers",
@@ -299,9 +300,9 @@ export const profile: Profile = {
       summary: "A hackathon app where USC students ask and answer questions about classes, read an AI summary of each class, and get pointed to a classmate to message.",
       bullets: [
         "Built with three teammates at the AI@USC hackathon: a React and Express app on PostgreSQL where students ask and answer questions about USC classes",
-        "Uses AI to write a cited summary of each class from student answers, suggest a classmate worth messaging, and moderate posts before they save",
+        "The app uses AI to write a cited summary of each class from student answers, suggest a classmate worth messaging, and moderate posts before they save",
         "My part included the suggestions that point students to classmates to message when a search or class page has nothing to read yet",
-        "Covered by 102 API tests that run the real Express app against an isolated PostgreSQL schema",
+        "The team's app is covered by 102 API tests that run the real Express app against an isolated PostgreSQL schema",
       ],
       links: [{ label: "Live demo", href: "https://trojanclassmates.vercel.app" }],
     },
