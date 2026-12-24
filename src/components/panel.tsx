@@ -95,7 +95,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
             type="button"
             aria-label="Close panel"
             onClick={onClose}
-            className="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-accent-tint"
+            className="grid size-11 shrink-0 place-items-center rounded-md sm:size-8 text-muted hover:bg-accent-tint"
           >
             <X aria-hidden="true" size={18} />
           </button>

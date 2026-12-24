@@ -33,7 +33,7 @@ export function WorkView({ onOpen, onAsk, inert }: {
             <ProjectRow key={project.slug} project={project} onOpen={onOpen} />
           ))}
           <p className="mt-3 font-serif text-xs text-muted italic">
-            Bar: my result. Tick: the baseline it&apos;s compared with. Each bar starts at zero.
+            Each bar starts at zero and the tick marks the baseline. Blue is how far I beat it; an empty box is how far short I fell.
           </p>
         </section>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { profile, suggestions } from "@/content/profile";
+import { intros, profile, suggestions } from "@/content/profile";
 import { panelLabel, type IntroPanel, type PanelId } from "@/content/sources";
 import { type Mode } from "@/lib/chat-guards";
 import { stripMarkdown } from "@/lib/history";
@@ -17,6 +17,7 @@ import { WorkView } from "./work-view";
 
 export type View = "ask" | "work";
 
+const cannedReplies: string[] = Object.values(intros);
 const landingPlaceholders = ["What's the project you're proudest of?", ...suggestions];
 const selectedProjects = ["yelp-recommender", "activity-recognition", "review-triage"].flatMap((slug) => {
   const project = profile.projects.find((project) => project.slug === slug);
@@ -60,10 +61,10 @@ export function Home({ initialView }: { initialView: View }) {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
 
   useEffect(() => {
-    if (!landing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!landing || panel !== null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setPlaceholderIndex((index) => index + 1), 3000);
     return () => window.clearInterval(timer);
-  }, [landing]);
+  }, [landing, panel]);
 
   useEffect(() => {
     function restoreView() {
@@ -101,7 +102,6 @@ export function Home({ initialView }: { initialView: View }) {
   function openIntro(id: IntroPanel) {
     setHasStarted(true);
     choosePanel(id);
-    if (view === "ask") chat.chip(id);
   }
 
   function choosePanel(id: PanelId | null) {
@@ -212,7 +212,7 @@ export function Home({ initialView }: { initialView: View }) {
                 </div>
                 <aside className="mt-8 space-y-4 border-l border-line pl-5 font-serif text-[15px] text-muted lg:mt-0">
                   <p><strong className="font-semibold text-ink">William AI</strong> answers from my resume and project write-ups, and links to where each answer comes from.</p>
-                  <p>Every number on this site opens the project it came from.</p>
+                  <p>Every number on this site opens the project or job it came from.</p>
                 </aside>
               </div>
               <section aria-labelledby="selected-work-heading" className="mt-24">
@@ -221,7 +221,7 @@ export function Home({ initialView }: { initialView: View }) {
                   <ProjectRow key={project.slug} project={project} onOpen={choosePanel} />
                 ))}
                 <p className="mt-3 font-serif text-xs text-muted italic">
-                  Bar: my result. Tick: the baseline it&apos;s compared with. Each bar starts at zero.
+                  Each bar starts at zero and the tick marks the baseline. Blue is how far I beat it; an empty box is how far short I fell.
                 </p>
                 <button
                   type="button"
@@ -300,7 +300,7 @@ export function Home({ initialView }: { initialView: View }) {
                               </button>
                             );
                           })()}
-                          {index === chat.messages.length - 1 && !chat.busy && !limitReached && mode !== "deep" && (
+                          {index === chat.messages.length - 1 && !chat.busy && !limitReached && mode !== "deep" && !cannedReplies.includes(message.content) && (
                             <button
                               type="button"
                               onClick={() => {
