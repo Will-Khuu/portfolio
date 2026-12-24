@@ -3,7 +3,15 @@
 
 export type Link = { label: string; href: string };
 
-export type Metric = { value: string; label: string };
+export type Compare = {
+  ours: number;
+  baseline: number;
+  baselineText: string;
+};
+
+export type Metric = { value: string; label: string; compare?: Compare };
+
+export type CardRow = { label: string; text: string };
 
 export type WorkTile = { source: `projects/${string}` | `experience/${string}`; metric: number; kicker: string };
 
@@ -38,6 +46,7 @@ export type Project = {
   links: Link[];
   metrics: Metric[];
   pipeline: string[];
+  card: CardRow[];
 };
 
 export type SkillGroup = { name: string; items: string[] };
@@ -123,7 +132,11 @@ export const profile: Profile = {
       location: "Vancouver, BC",
       dates: "Mar. 2025 – Aug. 2025",
       metrics: [
-        { value: "60→80%", label: "sprint completion after finding delivery bottlenecks" },
+        {
+          value: "60→80%",
+          label: "sprint completion after finding delivery bottlenecks",
+          compare: { ours: 80, baseline: 60, baselineText: "about 60% before" },
+        },
         { value: "$20,000", label: "a month in budget inconsistencies flagged" },
       ],
       bullets: [
@@ -139,7 +152,11 @@ export const profile: Profile = {
       slug: "yelp-recommender",
       shortName: "Yelp recommender",
       metrics: [
-        { value: "+19%", label: "NDCG@10 over the two-tower model" },
+        {
+          value: "+19%",
+          label: "NDCG@10 over the two-tower model",
+          compare: { ours: 0.0354, baseline: 0.0299, baselineText: "0.0299 for the two-tower model" },
+        },
         { value: "<30 ms", label: "p99 response time" },
         { value: "90,208", label: "test users across 11 metros" },
       ],
@@ -148,6 +165,12 @@ export const profile: Profile = {
         "~600 candidates per user",
         "XGBoost ranker, 39 features",
         "Top 10 from FastAPI in Docker",
+      ],
+      card: [
+        { label: "Task", text: "Recommend 10 restaurants each user is likely to rate highly." },
+        { label: "Approach", text: "A two-tower model with FAISS, ALS and recent popularity retrieve about 600 candidates per user; an XGBoost ranker over 39 features reorders them." },
+        { label: "Evaluation", text: "Time-based test split of 90,208 users across 11 metros. Every feature uses only data dated before the cutoff, and a test blocks future data from training." },
+        { label: "Serving", text: "FastAPI in Docker, under 30 ms at p99, with the same top 10 as the offline pipeline for all 19,642 Philadelphia test users." },
       ],
       highlight: "19% higher NDCG@10 than the two-tower model",
       name: "Yelp Restaurant Recommender",
@@ -177,6 +200,12 @@ export const profile: Profile = {
         "Routes each message with a structured JSON classification from a Haiku call, validated with zod, into one of 7 task types that pick Haiku, Sonnet, or Opus from an editable table",
         "Blocks risky agent actions before they run and skips scheduled jobs when there's nothing to do or a usage limit is reached",
       ],
+      card: [
+        { label: "Task", text: "Run a team of named AI agents, each with its own memory, role and scheduled routines." },
+        { label: "Approach", text: "A Haiku call returns a zod-validated JSON label for each message, one of 7 task types that picks Haiku, Sonnet or Opus from an editable table." },
+        { label: "Coordination", text: "A custom MCP server handles delegation, memory, chat-history search and scheduled routines." },
+        { label: "Safeguards", text: "Blocks risky agent actions before they run, and skips scheduled jobs when there's nothing to do or a usage limit is reached." },
+      ],
       links: [{ label: "GitHub", href: "https://github.com/Will-Khuu/willbot" }],
     },
     {
@@ -192,6 +221,11 @@ export const profile: Profile = {
         "ChromaDB embeddings",
         "Answer with section and page cites",
       ],
+      card: [
+        { label: "Task", text: "Answer questions about research papers and cite the section and page for each answer." },
+        { label: "Approach", text: "Parses PDFs, splits the text at section headings and embeds the chunks in ChromaDB." },
+        { label: "Evaluation", text: "20 handwritten questions: the right page was in the top 5 results 95% of the time and in the top 10 every time." },
+      ],
       highlight: "Right page in the top 5 results 95% of the time",
       name: "RAG Research Assistant",
       dates: "Aug. 2026 – Nov. 2026",
@@ -206,13 +240,22 @@ export const profile: Profile = {
     {
       slug: "activity-recognition",
       shortName: "Activity recognition",
-      metrics: [{ value: "91.4%", label: "accuracy vs an 18.5% baseline" }],
+      metrics: [{
+          value: "91.4%",
+          label: "accuracy vs an 18.5% baseline",
+          compare: { ours: 91.4, baseline: 18.5, baselineText: "18.5% baseline" },
+        }],
       pipeline: [
         "Wearable sensor time series",
         "Duplicate-aware grouped splits",
         "L1 feature selection",
         "Logistic regression",
         "Nested cross-validation",
+      ],
+      card: [
+        { label: "Task", text: "Classify six activities from wearable sensor time series." },
+        { label: "Approach", text: "L1 feature selection and logistic regression." },
+        { label: "Evaluation", text: "Nested cross-validation with duplicate-aware grouped splits, plus an automated check that held-out data never reaches model selection. 95% CI 83–96%." },
       ],
       highlight: "91.4% accuracy against an 18.5% baseline",
       name: "Activity Recognition from Wearable Sensors",
@@ -229,7 +272,11 @@ export const profile: Profile = {
       slug: "numerai",
       shortName: "Numerai stock model",
       metrics: [
-        { value: "0.0266", label: "mean CORR on test weeks scored once" },
+        {
+          value: "0.0266",
+          label: "mean CORR on test weeks scored once",
+          compare: { ours: 0.0266, baseline: 0.0332, baselineText: "0.0332 for Numerai's benchmark" },
+        },
         { value: "176", label: "of 192 test weeks with positive CORR" },
       ],
       pipeline: [
@@ -238,6 +285,12 @@ export const profile: Profile = {
         "LightGBM on all features",
         "Choose on 2019–2022, score 2023+ once",
         "Live submission (earlier model)",
+      ],
+      card: [
+        { label: "Task", text: "Rank stocks on relative return over the next 60 business days from up to 1,039 anonymized features." },
+        { label: "My part", text: "The evaluation protocol, the final results table and the live submission. Teammates built the data harness, baselines, LightGBM experiments and ensembles." },
+        { label: "Evaluation", text: "Final picks made on 2019–2022 data, then scored once on 192 test weeks (Jan. 2023 – Sep. 2026) with 13-week block-bootstrap intervals. 95% interval 0.0197–0.0331." },
+        { label: "Limits", text: "Below Numerai's benchmark (0.0332)." },
       ],
       highlight: "0.0266 mean CORR on 192 test weeks, scored once",
       name: "Numerai Stock Return Prediction",
@@ -257,7 +310,11 @@ export const profile: Profile = {
       slug: "review-triage",
       shortName: "Review triage",
       metrics: [
-        { value: "0.849", label: "sentiment macro F1 vs 0.759 for VADER" },
+        {
+          value: "0.849",
+          label: "sentiment macro F1 vs 0.759 for VADER",
+          compare: { ours: 0.849, baseline: 0.759, baselineText: "0.759 for VADER" },
+        },
         { value: "40", label: "disagreements checked by hand" },
       ],
       pipeline: [
@@ -266,6 +323,12 @@ export const profile: Profile = {
         "Shared BiLSTM encoder",
         "Sentiment, safety and billing heads",
         "Route to a support queue",
+      ],
+      card: [
+        { label: "Task", text: "Flag sentiment, safety and billing issues in dating app reviews and route each review to a support queue." },
+        { label: "Approach", text: "A multi-task BiLSTM in PyTorch with sentiment, safety and billing heads, plus a Gradio demo." },
+        { label: "Data", text: "1,801 Tinder and Bumble reviews, after dropping 199 duplicates so none could leak across splits." },
+        { label: "Limits", text: "In 40 hand-checked disagreements, the old keyword rule was right 67.5% of the time: my wider training labels made the flags worse." },
       ],
       highlight: "Sentiment macro F1 of 0.849 vs 0.759 for VADER",
       name: "Dating App Review Triage",
@@ -290,6 +353,12 @@ export const profile: Profile = {
         "AI class summary with citations",
         "AI match to a classmate",
         "Direct message",
+      ],
+      card: [
+        { label: "Task", text: "Let USC students ask and answer questions about classes and find a classmate to message." },
+        { label: "Approach", text: "React and Express on PostgreSQL. AI writes a cited summary of each class, suggests a classmate worth messaging and moderates posts before they save." },
+        { label: "My part", text: "Built with three teammates at the AI@USC hackathon; all four of us worked on the features together." },
+        { label: "Testing", text: "102 API tests run the real Express app against an isolated PostgreSQL schema." },
       ],
       highlight: "Built at the AI@USC hackathon with three teammates",
       name: "Trojan Exchange",
