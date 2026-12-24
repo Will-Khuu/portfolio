@@ -3,6 +3,8 @@ import type { Metric } from "@/content/profile";
 export function MetricFigure({ metric, size = "sm" }: { metric: Metric; size?: "sm" | "lg" }) {
   const { compare } = metric;
   const max = compare ? Math.max(compare.ours, compare.baseline) : 0;
+  const pct = compare && max > 0 ? compare.baseline / max * 100 : 0;
+  const labelHasComparison = /\bvs\b/i.test(metric.label);
 
   return (
     <span className="block min-w-0">
@@ -13,7 +15,7 @@ export function MetricFigure({ metric, size = "sm" }: { metric: Metric; size?: "
       {compare && (
         <span
           role="img"
-          aria-label={`${metric.value} ${metric.label}, vs ${compare.baselineText}`}
+          aria-label={labelHasComparison ? `${metric.value} ${metric.label}` : `${metric.value} ${metric.label}, vs ${compare.baselineText}`}
           className="mt-3 block"
         >
           <span aria-hidden="true" className="relative block h-4">
@@ -22,13 +24,15 @@ export function MetricFigure({ metric, size = "sm" }: { metric: Metric; size?: "
               style={{ width: `${max > 0 ? compare.ours / max * 100 : 0}%` }}
             />
             <span
-              className="absolute top-0 h-4 w-[2px] -translate-x-px bg-ink"
-              style={{ left: `${max > 0 ? compare.baseline / max * 100 : 0}%` }}
+              className="absolute top-0 h-4 w-[2px] bg-ink"
+              style={{ left: `calc(${pct}% - ${pct >= 100 ? 2 : 1}px)` }}
             />
           </span>
-          <span aria-hidden="true" className="mt-1 block font-sans text-xs leading-snug text-muted">
-            vs {compare.baselineText}
-          </span>
+          {!labelHasComparison && (
+            <span aria-hidden="true" className="mt-1 block font-sans text-xs leading-snug text-muted">
+              vs {compare.baselineText}
+            </span>
+          )}
         </span>
       )}
     </span>

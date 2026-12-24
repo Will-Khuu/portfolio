@@ -85,9 +85,9 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
         role={isDesktop ? undefined : "dialog"}
         aria-modal={isDesktop ? undefined : true}
         aria-label={title}
-        className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t
-          border-line bg-surface p-6 lg:sticky lg:inset-x-auto lg:top-10 lg:bottom-auto lg:z-20
-          lg:h-[calc(100dvh-2.5rem)] lg:max-h-none lg:w-[440px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-l"
+        className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] overflow-y-auto rounded-t-xl border-t
+          border-line bg-surface p-6 lg:sticky lg:inset-x-auto lg:top-12 lg:bottom-auto lg:z-20
+          lg:h-[calc(100dvh-3rem)] lg:max-h-none lg:w-[440px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-l"
       >
         <div className="flex items-center justify-between gap-3">
           <p className="font-sans text-xs text-muted">{kind}{dates ? ` · ${dates}` : ""}</p>
@@ -95,7 +95,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
             type="button"
             aria-label="Close panel"
             onClick={onClose}
-            className="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-glass-strong"
+            className="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-accent-tint"
           >
             <X aria-hidden="true" size={18} />
           </button>
@@ -167,71 +167,67 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
           </>
         )}
         {id === "projects" && (
-          <div className="mt-5 space-y-3">
+          <div className="mt-5 border-t border-line">
             {profile.projects.map((project) => (
               <button
                 type="button"
                 key={project.slug}
                 onClick={() => onOpen(`projects/${project.slug}`)}
-                className="glass block w-full rounded-xl p-4 text-left hover:bg-glass-strong"
+                className="block w-full border-b border-line py-4 text-left hover:bg-accent-tint"
               >
-                <span className="block text-sm font-semibold">{project.name}</span>
-                <span className="mt-2 block text-xs text-muted">
-                  <MetricFigure metric={project.metrics[0]} />
-                </span>
+                <span className="block font-serif text-[17px] font-medium">{project.name}</span>
+                <span className="mt-2 block"><MetricFigure metric={project.metrics[0]} /></span>
               </button>
             ))}
           </div>
         )}
         {id === "experience" && (
-          <div className="mt-5 space-y-3">
+          <div className="mt-5 border-t border-line">
             {profile.experience.map((job) => (
               <button
                 type="button"
                 key={job.slug}
                 onClick={() => onOpen(`experience/${job.slug}`)}
-                className="glass block w-full rounded-xl p-4 text-left hover:bg-glass-strong"
+                className="block w-full border-b border-line py-4 text-left hover:bg-accent-tint"
               >
-                <span className="block text-sm font-semibold">{job.role} · {job.org}</span>
-                <span className="mt-1 block text-xs text-muted">{job.dates}</span>
-                <span className="mt-2 block text-xs text-muted">
-                  <MetricFigure metric={job.metrics[0]} />
-                </span>
+                <span className="block font-serif text-[17px] font-medium">{job.role}</span>
+                <span className="mt-1 block text-[13px] text-muted">{job.org} · {job.dates}</span>
+                <span className="mt-2 block"><MetricFigure metric={job.metrics[0]} /></span>
               </button>
             ))}
           </div>
         )}
         {id === "about" && (
           <>
-            <div className="mt-5 space-y-4 text-sm">
+            <div className="mt-5 space-y-4 font-serif text-[15px]">
               {profile.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
-            <h3 className="mt-8 mb-4 font-semibold">Education</h3>
+            <h3 className="mt-8 mb-4 text-[13px] font-medium text-muted">Education</h3>
             <div className="space-y-6 text-sm">
               {profile.education.map((school) => (
                 <article key={school.school}>
-                  <h4 className="font-semibold">{school.school}</h4>
-                  <p>{school.degree}</p>
-                  <p className="mt-1 text-xs text-muted">{school.dates}</p>
-                  {school.details.map((detail) => <p key={detail} className="mt-2 text-muted">{detail}</p>)}
+                  <h4 className="font-serif text-base font-medium">{school.degree}</h4>
+                  <p className="text-[13px] text-muted">{school.school}</p>
+                  <p className="text-[13px] text-muted">{school.dates}</p>
+                  {school.details.map((detail) => <p key={detail} className="mt-2 font-serif text-[15px] text-muted">{detail}</p>)}
                 </article>
               ))}
             </div>
           </>
         )}
         {id === "skills" && (
-          <div className="mt-5 space-y-6">
+          <div className="mt-5 border-t border-line">
             {profile.skills.map((group) => (
-              <div key={group.name}>
-                <h3 className="mb-2 text-[15px] font-semibold">{group.name}</h3>
-                <p className="text-sm text-muted">{group.items.join(" · ")}</p>
+              <div key={group.name} className="border-b border-line py-4">
+                <h3 className="mb-1 text-[13px] font-medium text-muted">{group.name}</h3>
+                <p className="font-serif text-[15px]">{group.items.join(" · ")}</p>
               </div>
             ))}
           </div>
         )}
         {id === "resume" && (
-          <div className="glass mt-5 flex flex-wrap items-center gap-3 rounded-xl p-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-bg text-muted">
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-y border-line py-4">
+            <span className="grid size-11 shrink-0 place-items-center text-muted">
               <FileText aria-hidden="true" size={24} />
             </span>
             <div className="min-w-0 flex-1 basis-40">
@@ -243,7 +239,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
                 href={profile.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md
                   bg-inverse px-5 text-inverse-ink no-underline"
               >
                 Open<ExternalLink aria-hidden="true" size={16} />
@@ -252,7 +248,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
               <a
                 href={profile.resumeUrl}
                 download
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md
                   border border-line px-5 text-ink no-underline"
               >
                 Download<Download aria-hidden="true" size={16} />
@@ -261,7 +257,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
           </div>
         )}
         {id === "contact" && (
-          <div className="mt-5 space-y-3">
+          <div className="mt-5 border-t border-line">
             {[
               { href: `mailto:${profile.email}`, label: profile.email, Icon: Mail, external: false },
               { ...profile.links.linkedin, Icon: LinkedInMark, external: true },
@@ -272,7 +268,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
                 href={href}
                 target={external ? "_blank" : undefined}
                 rel={external ? "noopener noreferrer" : undefined}
-                className="glass flex items-center gap-3 rounded-xl p-4 text-ink no-underline hover:bg-glass-strong"
+                className="flex min-h-11 items-center gap-3 border-b border-line py-4 text-ink no-underline hover:bg-accent-tint"
               >
                 <Icon aria-hidden="true" className="size-5 shrink-0 text-muted" />
                 <span className="min-w-0 flex-1 text-sm break-words">{label}</span>

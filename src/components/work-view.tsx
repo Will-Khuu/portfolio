@@ -2,6 +2,7 @@ import { profile } from "@/content/profile";
 import type { PanelId } from "@/content/sources";
 import { MetricFigure } from "./metric-figure";
 import { Orb } from "./orb";
+import { ProjectRow, SectionHeading } from "./project-row";
 
 export function WorkView({ onOpen, onAsk, inert }: {
   onOpen(id: PanelId): void;
@@ -27,24 +28,9 @@ export function WorkView({ onOpen, onAsk, inert }: {
         </header>
 
         <section aria-labelledby="projects-heading">
-          <h2 id="projects-heading" className="border-b border-line pb-2.5 text-[13px] font-medium text-muted">
-            Projects
-          </h2>
+          <SectionHeading id="projects-heading">Projects</SectionHeading>
           {profile.projects.map((project) => (
-            <button
-              type="button"
-              key={project.slug}
-              onClick={() => onOpen(`projects/${project.slug}`)}
-              className="grid w-full grid-cols-1 gap-4 border-b border-line py-[18px] text-left
-                hover:bg-accent-tint @3xl:grid-cols-[15rem_1fr_13rem] @3xl:items-center @3xl:gap-7"
-            >
-              <span className="min-w-0">
-                <span className="block font-serif text-[18px] font-medium">{project.name}</span>
-                <span className="mt-1 block text-[13px] text-muted">{project.stack.slice(0, 3).join(" · ")}</span>
-              </span>
-              <span className="font-serif text-[15px] text-muted">{project.summary}</span>
-              <MetricFigure metric={project.metrics[0]} />
-            </button>
+            <ProjectRow key={project.slug} project={project} onOpen={onOpen} />
           ))}
           <p className="mt-3 font-serif text-xs text-muted italic">
             Bar: my result. Tick: the baseline it&apos;s compared with. Each bar starts at zero.
@@ -52,9 +38,7 @@ export function WorkView({ onOpen, onAsk, inert }: {
         </section>
 
         <section aria-labelledby="experience-heading">
-          <h2 id="experience-heading" className="border-b border-line pb-2.5 text-[13px] font-medium text-muted">
-            Experience
-          </h2>
+          <SectionHeading id="experience-heading">Experience</SectionHeading>
           {profile.experience.map((job) => (
             <button
               type="button"
@@ -73,9 +57,7 @@ export function WorkView({ onOpen, onAsk, inert }: {
         </section>
 
         <section aria-labelledby="education-heading">
-          <h2 id="education-heading" className="border-b border-line pb-2.5 text-[13px] font-medium text-muted">
-            Education
-          </h2>
+          <SectionHeading id="education-heading">Education</SectionHeading>
           <ul>
             {profile.education.map((school) => (
               <li key={school.school} className="border-b border-line py-[18px]">
@@ -87,9 +69,7 @@ export function WorkView({ onOpen, onAsk, inert }: {
         </section>
 
         <section aria-labelledby="skills-heading">
-          <h2 id="skills-heading" className="border-b border-line pb-2.5 text-[13px] font-medium text-muted">
-            Skills
-          </h2>
+          <SectionHeading id="skills-heading">Skills</SectionHeading>
           <dl>
             {profile.skills.map((group) => (
               <div key={group.name} className="grid gap-2 border-b border-line py-[18px] @3xl:grid-cols-[11rem_1fr] @3xl:gap-7">

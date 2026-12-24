@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { ArrowUp } from "lucide-react";
-import type { Mode } from "@/lib/chat-guards";
+import { CornerDownLeft } from "lucide-react";
 
 export function Composer(props: {
   value: string;
@@ -8,12 +7,11 @@ export function Composer(props: {
   onSubmit(): void;
   disabled: boolean;
   placeholder: string;
-  mode: Mode;
-  onMode(m: Mode): void;
-  showModePicker: boolean;
+  size?: "lg" | "md";
   describedBy?: string;
 }) {
   const sendDisabled = props.disabled || !props.value.trim();
+  const inputSize = props.size === "lg" ? "text-[19px]" : "text-[16px]";
   const [shown, setShown] = useState({ current: props.placeholder, previous: "" });
   if (shown.current !== props.placeholder) setShown({ current: props.placeholder, previous: shown.current });
 
@@ -23,7 +21,7 @@ export function Composer(props: {
         event.preventDefault();
         if (!sendDisabled) props.onSubmit();
       }}
-      className="glass flex w-full items-center gap-2 rounded-[18px] p-2 pl-5"
+      className="flex w-full items-center gap-2 border-b border-ink/70 pb-2 focus-within:border-accent"
     >
       <div className="relative min-w-0 flex-1 overflow-hidden">
         <input
@@ -34,10 +32,10 @@ export function Composer(props: {
           value={props.value}
           onChange={(event) => props.onChange(event.target.value)}
           disabled={props.disabled}
-          className="w-full bg-transparent text-[15px] placeholder:text-transparent"
+          className={`w-full bg-transparent font-serif placeholder:text-transparent ${inputSize}`}
         />
         {!props.value && (
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-[15px] text-muted">
+          <span aria-hidden="true" className={`pointer-events-none absolute inset-0 font-serif text-muted ${inputSize}`}>
             {shown.previous && (
               <span key={`out-${shown.previous}`} className="placeholder-out absolute inset-0 flex items-center">
                 <span className="truncate">{shown.previous}</span>
@@ -52,25 +50,14 @@ export function Composer(props: {
           </span>
         )}
       </div>
-      {props.showModePicker && (
-        <select
-          aria-label="Answer style"
-          value={props.mode}
-          onChange={(event) => props.onMode(event.target.value as Mode)}
-          className="max-w-24 bg-transparent font-mono text-xs text-muted sm:max-w-none"
-        >
-          <option value="default">William-1</option>
-          <option value="deep">Deep dive</option>
-          <option value="recruiter">Recruiter</option>
-        </select>
-      )}
+      <span className="hidden shrink-0 font-sans text-xs text-muted sm:inline">William AI</span>
       <button
         type="submit"
         aria-label="Send question"
         disabled={sendDisabled}
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-inverse text-inverse-ink disabled:opacity-40"
+        className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-inverse px-3 font-sans text-[13px] font-medium text-inverse-ink disabled:opacity-40"
       >
-        <ArrowUp aria-hidden="true" size={20} />
+        Ask <CornerDownLeft aria-hidden="true" size={14} />
       </button>
     </form>
   );
