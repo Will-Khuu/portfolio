@@ -13,8 +13,6 @@ export type Metric = { value: string; label: string; compare?: Compare };
 
 export type CardRow = { label: string; text: string };
 
-export type WorkTile = { source: `projects/${string}` | `experience/${string}`; metric: number; kicker: string };
-
 export type Education = {
   school: string;
   degree: string;
@@ -388,21 +386,6 @@ export const profile: Profile = {
       name: "Engineering",
       items: ["FastAPI", "REST APIs", "Next.js", "SQLite", "Docker", "pytest", "Selenium", "Jenkins"],
     },
-  ],
-};
-
-export const work = {
-  tagline: "Applied Data Science MS at USC · new-grad data science and product roles, 2027",
-  tiles: [
-    { source: "projects/yelp-recommender", metric: 0, kicker: "Yelp recommender" },
-    { source: "experience/bc-hydro-test", metric: 0, kicker: "BC Hydro · test automation" },
-    { source: "projects/rag-research-assistant", metric: 0, kicker: "RAG research assistant" },
-    { source: "experience/bc-hydro-ba", metric: 0, kicker: "BC Hydro · Jira analysis" },
-  ] satisfies WorkTile[],
-  experienceMetric: { "bc-hydro-test": 1, "bc-hydro-ba": 1 } as Record<string, number>,
-  skills: [
-    "Python", "SQL", "PyTorch", "scikit-learn", "pandas", "XGBoost", "FAISS", "RAG",
-    "Claude Agent SDK", "MCP", "FastAPI", "Docker", "Next.js", "AWS",
   ],
 };
 

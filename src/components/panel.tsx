@@ -5,6 +5,7 @@ import { Download, ExternalLink, FileText, Mail, X } from "lucide-react";
 import { profile, type Metric } from "@/content/profile";
 import { panelLabel, type PanelId } from "@/content/sources";
 import { GitHubMark, LinkedInMark } from "./icons";
+import { MetricFigure } from "./metric-figure";
 
 const desktopQuery = "(min-width: 1024px)";
 
@@ -24,16 +25,10 @@ export function useIsDesktop() {
 
 function Metrics({ items }: { items: Metric[] }) {
   return (
-    <div
-      className="my-5 grid gap-2"
-      style={{ gridTemplateColumns: `repeat(${Math.min(items.length, 3)}, minmax(0, 1fr))` }}
-    >
-      {items.map((metric) => (
-        <div key={metric.label} className="glass rounded-xl p-3">
-          <p className="text-xl font-semibold tracking-tight whitespace-nowrap text-accent sm:text-2xl">
-            {metric.value}
-          </p>
-          <p className="mt-1 text-[11px] leading-snug text-muted">{metric.label}</p>
+    <div className="my-6 divide-y divide-line">
+      {items.map((metric, index) => (
+        <div key={metric.label} className="py-3 first:pt-0 last:pb-0">
+          <MetricFigure metric={metric} size={index === 0 ? "lg" : "sm"} />
         </div>
       ))}
     </div>
@@ -95,42 +90,48 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
           lg:h-[calc(100dvh-2.5rem)] lg:max-h-none lg:w-[440px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-l"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="font-mono text-xs text-muted uppercase">{kind}{dates ? ` · ${dates}` : ""}</p>
+          <p className="font-sans text-xs text-muted">{kind}{dates ? ` · ${dates}` : ""}</p>
           <button
             type="button"
             aria-label="Close panel"
             onClick={onClose}
-            className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-glass-strong"
+            className="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-glass-strong"
           >
             <X aria-hidden="true" size={18} />
           </button>
         </div>
-        <h2 ref={heading} tabIndex={-1} className="mt-3 mb-2 text-2xl font-semibold tracking-tight outline-none">
+        <h2 ref={heading} tabIndex={-1} className="mt-3 mb-2 font-serif text-[26px] font-medium tracking-tight outline-none">
           {job?.role ?? title}
         </h2>
         {project && (
           <>
-            <p className="text-sm text-muted">{project.summary}</p>
+            <p className="font-serif text-[15px] text-muted">{project.summary}</p>
             <Metrics items={project.metrics} />
-            <div className="glass rounded-xl p-3.5">
-              <h3 className="mb-3 font-mono text-[10.5px] tracking-wider text-muted uppercase">Pipeline</h3>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
-                {project.pipeline.map((step, index) => index === 0 ? (
-                  <span key={step} className="rounded-lg border border-line bg-bg p-2">{step}</span>
-                ) : (
-                  <span key={step} className="inline-flex items-center gap-1.5">
-                    <span aria-hidden="true" className="text-muted">→</span>
-                    <span className="rounded-lg border border-line bg-bg p-2">{step}</span>
-                  </span>
+            <section className="my-6">
+              <h3 className="mb-3 text-[13px] font-medium text-muted">Model card</h3>
+              <dl className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                {project.card.map((row) => (
+                  <div key={row.label} className="grid grid-cols-[7rem_minmax(0,1fr)]">
+                    <dt className="bg-[color-mix(in_srgb,var(--ink)_3%,transparent)] px-3 py-3 text-[13px] text-muted">
+                      {row.label}
+                    </dt>
+                    <dd className="px-3 py-3 font-serif text-[15px]">{row.text}</dd>
+                  </div>
                 ))}
-              </div>
-            </div>
-            <Bullets items={project.bullets} />
-            <ul className="flex flex-wrap gap-1.5 font-mono text-[11px] text-muted">
-              {project.stack.map((item) => <li key={item} className="rounded-full border border-line px-2.5 py-1">
-                {item}
-              </li>)}
-            </ul>
+              </dl>
+            </section>
+            <section className="my-6">
+              <h3 className="mb-3 text-[13px] font-medium text-muted">Pipeline</h3>
+              <ol className="space-y-3 border-l border-line pl-3">
+                {project.pipeline.map((step, index) => (
+                  <li key={step} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-baseline gap-2">
+                    <span aria-hidden="true" className="text-[13px] text-muted">{index + 1}</span>
+                    <span className="font-serif text-[15px]">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <p className="text-[13px] text-muted">{project.stack.join(" · ")}</p>
             <div className="mt-5 flex flex-wrap gap-2 text-[12.5px]">
               {project.links.map((link) => (
                 <a
@@ -138,7 +139,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-inverse px-4 py-2
+                  className="inline-flex items-center gap-2 rounded-md bg-inverse px-4 py-2
                     text-inverse-ink no-underline"
                 >
                   {link.href.startsWith("https://github.com/") && <GitHubMark className="size-4" />}
@@ -151,7 +152,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
                 disabled={!canAsk}
                 title={limitReached ? "You've used all four questions" : undefined}
                 onClick={() => onAsk(`Tell me about ${project.name}`)}
-                className="rounded-full border border-line px-4 py-2 disabled:opacity-40"
+                className="rounded-md border border-line px-4 py-2 disabled:opacity-40"
               >
                 Ask about this
               </button>
@@ -176,8 +177,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
               >
                 <span className="block text-sm font-semibold">{project.name}</span>
                 <span className="mt-2 block text-xs text-muted">
-                  <span className="font-semibold text-accent">{project.metrics[0].value}</span>
-                  {" "}{project.metrics[0].label}
+                  <MetricFigure metric={project.metrics[0]} />
                 </span>
               </button>
             ))}
@@ -195,8 +195,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
                 <span className="block text-sm font-semibold">{job.role} · {job.org}</span>
                 <span className="mt-1 block text-xs text-muted">{job.dates}</span>
                 <span className="mt-2 block text-xs text-muted">
-                  <span className="font-semibold text-accent">{job.metrics[0].value}</span>
-                  {" "}{job.metrics[0].label}
+                  <MetricFigure metric={job.metrics[0]} />
                 </span>
               </button>
             ))}
@@ -225,18 +224,14 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
             {profile.skills.map((group) => (
               <div key={group.name}>
                 <h3 className="mb-2 text-[15px] font-semibold">{group.name}</h3>
-                <ul className="flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <li key={item} className="rounded-full border border-line px-3 py-1 text-sm">{item}</li>
-                  ))}
-                </ul>
+                <p className="text-sm text-muted">{group.items.join(" · ")}</p>
               </div>
             ))}
           </div>
         )}
         {id === "resume" && (
           <div className="glass mt-5 flex flex-wrap items-center gap-3 rounded-xl p-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-bg text-muted">
               <FileText aria-hidden="true" size={24} />
             </span>
             <div className="min-w-0 flex-1 basis-40">
@@ -279,7 +274,7 @@ export function Panel({ id, onClose, onOpen, onAsk, canAsk, limitReached }: {
                 rel={external ? "noopener noreferrer" : undefined}
                 className="glass flex items-center gap-3 rounded-xl p-4 text-ink no-underline hover:bg-glass-strong"
               >
-                <Icon aria-hidden="true" className="size-5 shrink-0 text-accent" />
+                <Icon aria-hidden="true" className="size-5 shrink-0 text-muted" />
                 <span className="min-w-0 flex-1 text-sm break-words">{label}</span>
                 {external && (
                   <>
