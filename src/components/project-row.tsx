@@ -28,3 +28,12 @@ export function SectionHeading({ id, children }: { id: string; children: ReactNo
     </h2>
   );
 }
+
+export function BarLegend() {
+  return (
+    <p className="mt-3 font-serif text-xs text-muted italic">
+      Each bar starts at zero and the tick marks the baseline. Blue is how far I beat it; an empty box is how far
+      short I fell.
+    </p>
+  );
+}

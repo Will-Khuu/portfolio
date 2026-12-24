@@ -2,7 +2,7 @@ import { profile } from "@/content/profile";
 import type { PanelId } from "@/content/sources";
 import { MetricFigure } from "./metric-figure";
 import { Orb } from "./orb";
-import { ProjectRow, SectionHeading } from "./project-row";
+import { BarLegend, ProjectRow, SectionHeading } from "./project-row";
 
 export function WorkView({ onOpen, onAsk, inert }: {
   onOpen(id: PanelId): void;
@@ -32,9 +32,7 @@ export function WorkView({ onOpen, onAsk, inert }: {
           {profile.projects.map((project) => (
             <ProjectRow key={project.slug} project={project} onOpen={onOpen} />
           ))}
-          <p className="mt-3 font-serif text-xs text-muted italic">
-            Each bar starts at zero and the tick marks the baseline. Blue is how far I beat it; an empty box is how far short I fell.
-          </p>
+          <BarLegend />
         </section>
 
         <section aria-labelledby="experience-heading">

@@ -12,16 +12,15 @@ import { MenuBar } from "./menu-bar";
 import { Orb } from "./orb";
 import { Panel, useIsDesktop } from "./panel";
 import { useChat } from "./use-chat";
-import { ProjectRow, SectionHeading } from "./project-row";
+import { BarLegend, ProjectRow, SectionHeading } from "./project-row";
 import { WorkView } from "./work-view";
 
 export type View = "ask" | "work";
 
 const cannedReplies: string[] = Object.values(intros);
 const landingPlaceholders = ["What's the project you're proudest of?", ...suggestions];
-const selectedProjects = ["yelp-recommender", "activity-recognition", "review-triage"].flatMap((slug) => {
-  const project = profile.projects.find((project) => project.slug === slug);
-  return project ? [project] : [];
+const selectedProjects = ["yelp-recommender", "activity-recognition", "review-triage"].map((slug) => {
+  return profile.projects.find((project) => project.slug === slug)!;
 });
 
 export function Home({ initialView }: { initialView: View }) {
@@ -220,9 +219,7 @@ export function Home({ initialView }: { initialView: View }) {
                 {selectedProjects.map((project) => (
                   <ProjectRow key={project.slug} project={project} onOpen={choosePanel} />
                 ))}
-                <p className="mt-3 font-serif text-xs text-muted italic">
-                  Each bar starts at zero and the tick marks the baseline. Blue is how far I beat it; an empty box is how far short I fell.
-                </p>
+                <BarLegend />
                 <button
                   type="button"
                   onClick={() => showView("work")}
