@@ -1,7 +1,7 @@
 import { profile } from "@/content/profile";
 import type { IntroPanel } from "@/content/sources";
+import type { View } from "./home";
 import { ThemeToggle } from "./theme-toggle";
-import type { View } from "./view-switch";
 
 export function MenuBar({ view, onChange, onOpen, onHome, homeDisabled, inert }: {
   view: View;
@@ -12,45 +12,40 @@ export function MenuBar({ view, onChange, onOpen, onHome, homeDisabled, inert }:
   inert: boolean;
 }) {
   return (
-    <header
-      inert={inert}
-      className="glass sticky top-0 z-30 flex h-10 w-full items-center justify-between gap-2 border-0
-        border-b px-3 text-[13px] sm:px-[18px]"
-    >
-      <div className="flex shrink-0 items-center gap-2 sm:gap-5">
+    <header inert={inert} className="sticky top-0 z-30 h-12 w-full border-b border-line bg-bg">
+      <div className="mx-auto flex h-full max-w-[64rem] items-center justify-between gap-2 px-5 sm:px-8">
         <button
           type="button"
           onClick={onHome}
           disabled={homeDisabled}
-          aria-label="William AI home"
-          className="flex items-center gap-2 disabled:cursor-default"
+          aria-label="William Khuu home"
+          className="inline-flex min-h-11 shrink-0 items-center font-sans text-[14px] font-semibold disabled:cursor-default"
         >
-          <span className="grid size-5 place-items-center rounded-[5px] bg-inverse text-[9px] font-bold text-inverse-ink">
-            WK
-          </span>
-          <span className="font-semibold">William AI</span>
+          {profile.name}
         </button>
-        <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-5">
+        <nav aria-label="Main navigation" className="flex items-center gap-2 font-sans text-[13.5px] sm:gap-5">
           {(["ask", "work"] as const).map((item) => (
             <button
               type="button"
               key={item}
               aria-current={view === item ? "page" : undefined}
               onClick={() => onChange(item)}
-              className={view === item ? "text-ink" : "text-muted hover:text-ink"}
+              className="inline-flex min-h-11 items-center text-muted hover:text-ink aria-current:text-ink"
             >
               {item === "ask" ? "Ask" : "Work"}
             </button>
           ))}
-          <button type="button" onClick={() => onOpen("about")} className="text-muted hover:text-ink">About</button>
-          <button type="button" onClick={() => onOpen("contact")} className="text-muted hover:text-ink">
+          <button type="button" onClick={() => onOpen("about")} className="hidden min-h-11 items-center text-muted hover:text-ink sm:inline-flex">
+            About
+          </button>
+          <button type="button" onClick={() => onOpen("resume")} className="hidden min-h-11 items-center text-muted hover:text-ink sm:inline-flex">
+            Resume
+          </button>
+          <button type="button" onClick={() => onOpen("contact")} className="inline-flex min-h-11 items-center text-muted hover:text-ink">
             Contact
           </button>
+          <ThemeToggle />
         </nav>
-      </div>
-      <div className="flex items-center gap-1 sm:gap-4">
-        <ThemeToggle />
-        <span className="hidden text-muted sm:inline">{profile.location.split(",")[0]}</span>
       </div>
     </header>
   );

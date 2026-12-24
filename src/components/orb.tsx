@@ -1,8 +1,8 @@
-export function Orb({ size, glow = false }: { size: number; glow?: boolean }) {
+export function Orb({ size }: { size: number }) {
   return (
     <span
       aria-hidden="true"
-      className={"orb" + (glow ? " orb-glow" : "")}
+      className="orb"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       W

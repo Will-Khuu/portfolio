@@ -1,14 +1,8 @@
-import { profile, work } from "@/content/profile";
+import { profile } from "@/content/profile";
 import type { PanelId } from "@/content/sources";
+import { MetricFigure } from "./metric-figure";
 import { Orb } from "./orb";
-import { ViewSwitch } from "./view-switch";
-
-const tiles = work.tiles.map((tile) => {
-  const item = tile.source.startsWith("projects/")
-    ? profile.projects.find((project) => `projects/${project.slug}` === tile.source)!
-    : profile.experience.find((job) => `experience/${job.slug}` === tile.source)!;
-  return { ...tile, item, metric: item.metrics[tile.metric] };
-});
+import { BarLegend, ProjectRow, SectionHeading } from "./project-row";
 
 export function WorkView({ onOpen, onAsk, inert }: {
   onOpen(id: PanelId): void;
@@ -16,101 +10,81 @@ export function WorkView({ onOpen, onAsk, inert }: {
   inert: boolean;
 }) {
   const education = profile.education[0];
-  const [educationStart, educationEnd] = education.dates.split(" – ");
+  const school = education.school === "University of Southern California" ? "USC" : education.school;
 
   return (
     <main inert={inert} className="@container min-w-0 flex-1 px-5 pt-[34px]
       pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8">
-      <div className="mx-auto max-w-[72rem]">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="shrink-0"><Orb size={52} /></div>
-            <div>
-              <h1 className="text-[34px] leading-tight font-bold tracking-[-0.03em]">{profile.name}</h1>
-              <p className="mt-[3px] text-sm text-muted">{work.tagline}</p>
-            </div>
-          </div>
-          <ViewSwitch view="work" onChange={(next) => {
-            if (next === "ask") onAsk();
-          }} />
-        </div>
-        <div className="mt-7 grid grid-cols-1 gap-3 @lg:grid-cols-2 @5xl:grid-cols-4">
-          {tiles.map((tile) => (
+      <div className="mx-auto max-w-[60rem] space-y-[72px]">
+        <header>
+          <Orb size={52} />
+          <h1 className="mt-5 font-serif text-[44px] leading-tight font-medium tracking-[-0.015em]">
+            {profile.name}
+          </h1>
+          <p className="mt-3 font-serif text-[19px] text-muted">Data science, product, AI</p>
+          <p className="mt-1 text-[13px] text-muted">
+            {education.degree.replace("Master of Science in ", "MS ")}, {school} · {profile.location.split(",")[0]}
+          </p>
+        </header>
+
+        <section aria-labelledby="projects-heading">
+          <SectionHeading id="projects-heading">Projects</SectionHeading>
+          {profile.projects.map((project) => (
+            <ProjectRow key={project.slug} project={project} onOpen={onOpen} />
+          ))}
+          <BarLegend />
+        </section>
+
+        <section aria-labelledby="experience-heading">
+          <SectionHeading id="experience-heading">Experience</SectionHeading>
+          {profile.experience.map((job) => (
             <button
               type="button"
-              key={tile.source}
-              onClick={() => onOpen(tile.source)}
-              className="glass flex min-h-[198px] flex-col rounded-2xl p-[18px]
-                text-left hover:bg-glass-strong"
+              key={job.slug}
+              onClick={() => onOpen(`experience/${job.slug}`)}
+              className="grid w-full grid-cols-1 gap-4 border-b border-line py-[18px] text-left
+                hover:bg-accent-tint @3xl:grid-cols-[1fr_13rem] @3xl:items-center @3xl:gap-7"
             >
-              <span className="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">{tile.kicker}</span>
-              <span className="min-h-5 flex-1" />
-              <span className="block text-[52px] leading-none font-semibold tracking-[-0.04em] text-accent">
-                {tile.metric.value}
+              <span className="min-w-0">
+                <span className="block font-serif text-[18px] font-medium">{job.role}</span>
+                <span className="mt-1 block text-[13px] text-muted">{job.org} · {job.location} · {job.dates}</span>
               </span>
-              <span className="mt-1.5 block text-[13px] leading-snug text-muted @lg:min-h-[2lh]">{tile.metric.label}</span>
-              <span className="mt-2.5 block text-[13.5px] font-semibold">
-                {"stack" in tile.item ? `${tile.item.stack.slice(0, 3).join(" · ")} ↗` : tile.item.org}
-              </span>
+              <MetricFigure metric={job.metrics[0]} />
             </button>
           ))}
-        </div>
-        <div className="mt-3 grid gap-3 @4xl:grid-cols-[1.4fr_1fr]">
-          <section aria-labelledby="experience-heading" className="glass min-w-0 rounded-2xl p-[18px]">
-            <h2 id="experience-heading" className="mb-3 font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
-              Experience
-            </h2>
-            {profile.experience.map((job) => {
-              const metric = job.metrics[work.experienceMetric[job.slug]];
-              return (
-                <button
-                  type="button"
-                  key={job.slug}
-                  onClick={() => onOpen(`experience/${job.slug}`)}
-                  className="flex w-full flex-wrap items-center gap-3 border-t border-line py-[9px]
-                    text-left first-of-type:border-t-0 hover:bg-glass-strong"
-                >
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#0a5aa8] text-[10px]
-                    font-bold text-white" aria-hidden="true">BCH</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13.5px] font-bold">{job.role}</span>
-                    <span className="block text-xs text-muted">{job.org} · {job.location}</span>
-                  </span>
-                  <span className="ml-auto w-full pl-11 font-mono text-xs sm:w-auto sm:max-w-[45%] sm:pl-0 sm:text-right">
-                    <span className="font-semibold text-accent">{metric.value}</span> {metric.label}
-                    <span className="mt-0.5 block text-[11px] text-muted">{job.dates}</span>
-                  </span>
-                </button>
-              );
-            })}
-            <div className="flex flex-wrap items-center gap-3 border-t border-line py-[9px]">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#990000] text-[10px]
-                font-bold text-white" aria-hidden="true">USC</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-bold">MS Applied Data Science</p>
-                <p className="text-xs text-muted">{education.school}</p>
+        </section>
+
+        <section aria-labelledby="education-heading">
+          <SectionHeading id="education-heading">Education</SectionHeading>
+          <ul>
+            {profile.education.map((school) => (
+              <li key={school.school} className="border-b border-line py-[18px]">
+                <p className="font-serif text-base">{school.degree}</p>
+                <p className="mt-1 text-[13px] text-muted">{school.school} · {school.dates}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="skills-heading">
+          <SectionHeading id="skills-heading">Skills</SectionHeading>
+          <dl>
+            {profile.skills.map((group) => (
+              <div key={group.name} className="grid gap-2 border-b border-line py-[18px] @3xl:grid-cols-[11rem_1fr] @3xl:gap-7">
+                <dt className="text-[13px] text-muted">{group.name}</dt>
+                <dd className="font-serif text-[15px]">{group.items.join(" · ")}</dd>
               </div>
-              <div className="ml-auto w-full pl-11 font-mono text-xs sm:w-auto sm:pl-0 sm:text-right">
-                <p className="font-bold">{educationEnd}</p>
-                <p className="mt-0.5 text-[11px] text-muted">{educationStart} –</p>
-              </div>
-            </div>
-          </section>
-          <section aria-labelledby="skills-heading" className="glass min-w-0 rounded-2xl p-[18px]">
-            <h2 id="skills-heading" className="mb-3 font-mono text-[11px] tracking-[0.06em] text-muted uppercase">
-              Skills
-            </h2>
-            <ul className="flex flex-wrap gap-1.5 font-mono text-[11.5px] text-muted">
-              {work.skills.map((skill) => (
-                <li key={skill} className="rounded-full border border-line px-[9px] py-1">{skill}</li>
-              ))}
-            </ul>
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[13px]">
-              <p className="text-muted">Want the details?</p>
-              <button type="button" onClick={onAsk} className="font-medium">Ask William AI →</button>
-            </div>
-          </section>
-        </div>
+            ))}
+          </dl>
+        </section>
+
+        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-2 font-serif text-[17px]">
+          <span>Questions about any of this?</span>
+          <button type="button" onClick={onAsk} className="underline decoration-line underline-offset-[3px] hover:decoration-current">
+            Ask William AI →
+          </button>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </p>
       </div>
     </main>
   );

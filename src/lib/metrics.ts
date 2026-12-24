@@ -10,8 +10,15 @@ export function unbackedMetrics(p: Profile): string[] {
   for (const item of [...p.experience, ...p.projects]) {
     const backed = new Set(item.bullets.flatMap(numbersIn));
 
-    for (const metric of item.metrics) {
-      const text = `${metric.value} ${metric.label}`;
+    const claims = item.metrics.map((metric) => {
+      const compare = metric.compare;
+      return compare
+        ? `${metric.value} ${metric.label} ${compare.ours} ${compare.baseline} ${compare.baselineText}`
+        : `${metric.value} ${metric.label}`;
+    });
+    if ("card" in item) claims.push(...item.card.map((row) => row.text));
+
+    for (const text of claims) {
       for (const number of numbersIn(text)) {
         if (!backed.has(number)) {
           missing.push(`${item.slug}: ${number} in "${text}"`);

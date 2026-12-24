@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Briefcase, FileText, FolderCode, Mail, RotateCcw, User, Wrench } from "lucide-react";
-import { profile, suggestions } from "@/content/profile";
+import { RotateCcw } from "lucide-react";
+import { intros, profile, suggestions } from "@/content/profile";
 import { panelLabel, type IntroPanel, type PanelId } from "@/content/sources";
-import { modes, type Mode } from "@/lib/chat-guards";
+import { type Mode } from "@/lib/chat-guards";
 import { stripMarkdown } from "@/lib/history";
 import { Composer } from "./composer";
 import { Dock } from "./dock";
@@ -12,19 +12,20 @@ import { MenuBar } from "./menu-bar";
 import { Orb } from "./orb";
 import { Panel, useIsDesktop } from "./panel";
 import { useChat } from "./use-chat";
-import { ViewSwitch, type View } from "./view-switch";
+import { BarLegend, ProjectRow, SectionHeading } from "./project-row";
 import { WorkView } from "./work-view";
 
-const icons = {
-  about: User, projects: FolderCode, experience: Briefcase, skills: Wrench, resume: FileText, contact: Mail,
-};
-const quickPanels: IntroPanel[] = ["projects", "experience", "skills", "resume", "contact"];
+export type View = "ask" | "work";
+
+const cannedReplies: string[] = Object.values(intros);
 const landingPlaceholders = ["What's the project you're proudest of?", ...suggestions];
-const modeLabels:Record<Mode, string> = { default: "William-1", deep: "Deep dive", recruiter: "Recruiter" };
+const selectedProjects = ["yelp-recommender", "activity-recognition", "review-triage"].map((slug) => {
+  return profile.projects.find((project) => project.slug === slug)!;
+});
 
 export function Home({ initialView }: { initialView: View }) {
   const [view, setView] = useState<View>(initialView);
-  const [mode, setMode] = useState<Mode>("default");
+  const [mode, setMode] = useState<Mode>("recruiter");
   const [panel, setPanel] = useState<PanelId | null>(null);
   const panelOpener = useRef<HTMLElement | null>(null);
   const panelRef = useRef<PanelId | null>(panel);
@@ -59,10 +60,10 @@ export function Home({ initialView }: { initialView: View }) {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
 
   useEffect(() => {
-    if (!landing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!landing || panel !== null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setPlaceholderIndex((index) => index + 1), 3000);
     return () => window.clearInterval(timer);
-  }, [landing]);
+  }, [landing, panel]);
 
   useEffect(() => {
     function restoreView() {
@@ -100,7 +101,6 @@ export function Home({ initialView }: { initialView: View }) {
   function openIntro(id: IntroPanel) {
     setHasStarted(true);
     choosePanel(id);
-    if (view === "ask") chat.chip(id);
   }
 
   function choosePanel(id: PanelId | null) {
@@ -133,38 +133,25 @@ export function Home({ initialView }: { initialView: View }) {
       onSubmit={() => submit(chat.input)}
       disabled={chat.busy}
       placeholder={landing ? landingPlaceholders[placeholderIndex % landingPlaceholders.length] : "Ask a follow-up…"}
-      mode={mode}
-      onMode={setMode}
-      showModePicker={landing}
+      size={landing ? "lg" : "md"}
       describedBy={noteId}
     />
   );
 
   const suggestionRow = limitReached ? null : (
-    <div className="suggestions w-full overflow-x-auto">
-      <div className={`flex w-max ${unaskedSuggestions.length >= 3 ? "suggestions-track" : ""}`}>
-        {(unaskedSuggestions.length >= 3 ? [0, 1, 2] : [0]).map((copy) => (
-          <div
-            key={copy}
-            aria-hidden={copy > 0 || undefined}
-            className="flex shrink-0 gap-2 pr-2"
-          >
-            {unaskedSuggestions.map((text) => (
-              <button
-                type="button"
-                key={text}
-                tabIndex={copy > 0 ? -1 : undefined}
-                disabled={chat.busy}
-                onClick={() => submit(text)}
-                className="rounded-full border border-line px-3 py-1.5 text-[12.5px]
-                  text-muted hover:text-ink disabled:opacity-40"
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
+      {unaskedSuggestions.slice(0, 3).map((text) => (
+        <button
+          type="button"
+          key={text}
+          disabled={chat.busy}
+          onClick={() => submit(text)}
+          className="inline-flex min-h-11 items-center text-left font-sans text-[13px] text-muted
+            underline-offset-[3px] hover:text-ink hover:underline disabled:opacity-40 sm:min-h-0"
+        >
+          {text}
+        </button>
+      ))}
     </div>
   );
 
@@ -178,97 +165,89 @@ export function Home({ initialView }: { initialView: View }) {
         homeDisabled={chat.busy}
         inert={sheetOpen}
       />
-      <div className="flex min-h-[calc(100dvh-2.5rem)] items-start">
+      <div className="flex min-h-[calc(100dvh-3rem)] items-start">
         {view === "work" ? (
           <WorkView onOpen={choosePanel} onAsk={() => showView("ask")} inert={sheetOpen} />
         ) : landing ? (
           <main
             inert={sheetOpen}
-            className="flex min-h-[calc(100dvh-2.5rem)] min-w-0 flex-1 items-center justify-center px-5 pt-12
-              pb-[calc(8rem+env(safe-area-inset-bottom))]"
+            className="@container min-h-[calc(100dvh-3rem)] min-w-0 flex-1 px-5 pt-16
+              pb-[calc(8rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-24"
           >
-            <div className="flex w-full max-w-[44rem] flex-col items-center gap-[22px] text-center">
-              <ViewSwitch view="ask" onChange={showView} />
-              <div className={arrive}><Orb size={96} glow /></div>
+            <div className="mx-auto w-full max-w-[60rem]">
+              <div className={arrive}><Orb size={88} /></div>
               <h1
                 style={{ animationDelay: "60ms" }}
-                className={`text-[clamp(2.75rem,7vw,4.5rem)] leading-none font-semibold tracking-[-0.04em] ${arrive}`}
+                className={`mt-6 font-serif text-[clamp(2.75rem,7vw,4.25rem)] leading-none font-medium tracking-[-0.02em] ${arrive}`}
               >
-                William AI<span className="cursor" aria-hidden="true" />
+                {profile.name}
               </h1>
               <p
                 id={noteId}
                 style={{ animationDelay: "120ms" }}
-                className={`text-[15px] text-muted ${arrive}`}
+                className={`mt-4 font-serif text-[21px] text-muted ${arrive}`}
               >
-                Data science and product · USC &apos;27
+                Data science, product, AI · MS Applied Data Science, USC
               </p>
-              <div style={{ animationDelay: "180ms" }} className={`w-full ${arrive}`}>{composer}</div>
-              <nav
-                aria-label="Profile sections"
-                style={{ animationDelay: "240ms" }}
-                className={`flex flex-wrap justify-center gap-1 ${arrive}`}
+              <div
+                style={{ animationDelay: "180ms" }}
+                className={`mt-10 grid lg:grid-cols-[1fr_17rem] lg:gap-14 ${arrive}`}
               >
-                {quickPanels.map((id) => (
-                  <button
-                    type="button"
-                    key={id}
-                    onClick={() => openIntro(id)}
-                    className="glass rounded-[10px] px-3.5 py-2 text-[13px] hover:bg-glass-strong"
-                  >
-                    {panelLabel(id).title}
-                  </button>
+                <div className="min-w-0">
+                  {composer}
+                  <nav aria-label="Profile sections" className="mt-4 flex flex-wrap gap-5">
+                    {(["projects", "experience", "resume"] as const).map((id) => (
+                      <button
+                        type="button"
+                        key={id}
+                        onClick={() => openIntro(id)}
+                        className="inline-flex min-h-11 items-center text-[14px] text-ink underline
+                          decoration-line underline-offset-[3px] hover:decoration-current sm:min-h-0"
+                      >
+                        {panelLabel(id).title}
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+                <aside className="mt-8 space-y-4 border-l border-line pl-5 font-serif text-[15px] text-muted lg:mt-0">
+                  <p><strong className="font-semibold text-ink">William AI</strong> answers from my resume and project write-ups, and links to where each answer comes from.</p>
+                  <p>Every number on this site opens the project or job it came from.</p>
+                </aside>
+              </div>
+              <section aria-labelledby="selected-work-heading" className="mt-24">
+                <SectionHeading id="selected-work-heading">Selected work, each result shown against its baseline</SectionHeading>
+                {selectedProjects.map((project) => (
+                  <ProjectRow key={project.slug} project={project} onOpen={choosePanel} />
                 ))}
-              </nav>
+                <BarLegend />
+                <button
+                  type="button"
+                  onClick={() => showView("work")}
+                  className="mt-4 inline-flex min-h-11 items-center text-[15px] underline decoration-line
+                    underline-offset-[3px] hover:decoration-current sm:min-h-0"
+                >
+                  See all work →
+                </button>
+              </section>
             </div>
-            <p className="fixed bottom-6 left-[22px] hidden text-xs text-muted lg:block">
-              William-1 is an AI version of me.
-            </p>
           </main>
         ) : (
           <main inert={sheetOpen} className="min-w-0 flex-1 px-5">
-            <div className="mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full max-w-[46rem] flex-col">
-              <div
-                className="sticky top-10 z-10 flex flex-wrap items-center justify-between gap-3
-                  bg-bg/80 py-5 backdrop-blur"
-              >
-                <h1 className="text-sm font-semibold">
-                  William-1
-                </h1>
-                <div className="flex items-center gap-3">
-                  <div
-                    role="radiogroup"
-                    aria-label="Answer style"
-                    className="glass flex gap-0.5 rounded-[10px] p-[3px] text-xs"
-                  >
-                    {modes.map((value) => (
-                      <button
-                        type="button"
-                        key={value}
-                        role="radio"
-                        aria-checked={mode === value}
-                        onClick={() => setMode(value)}
-                        className={`rounded-[7px] px-2.5 py-1 ${
-                          mode === value ? "bg-glass-strong text-ink" : "text-muted"
-                        }`}
-                      >
-                        {modeLabels[value]}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    disabled={chat.busy}
-                    onClick={() => {
-                      setHasStarted(true);
-                      chat.reset();
-                      choosePanel(null);
-                    }}
-                    className="flex items-center gap-1.5 text-xs text-muted disabled:opacity-40"
-                  >
-                    <RotateCcw aria-hidden="true" size={14} />Start over
-                  </button>
-                </div>
+            <div className="mx-auto flex min-h-[calc(100dvh-3rem)] w-full max-w-[46rem] flex-col">
+              <div className="sticky top-12 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg py-5">
+                <h1 className="font-sans text-[14px] font-semibold">William AI</h1>
+                <button
+                  type="button"
+                  disabled={chat.busy}
+                  onClick={() => {
+                    setHasStarted(true);
+                    chat.reset();
+                    choosePanel(null);
+                  }}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted disabled:opacity-40 sm:min-h-0"
+                >
+                  <RotateCcw aria-hidden="true" size={14} />Start over
+                </button>
               </div>
               <section aria-label="Conversation" aria-live="polite" className="flex-1 space-y-7 pt-2 pb-8">
                 {chat.messages.map((message, index) => (
@@ -280,8 +259,8 @@ export function Home({ initialView }: { initialView: View }) {
                     {message.role === "user" ? (
                       <div className="flex justify-end">
                         <p
-                          className="max-w-[85%] rounded-2xl bg-glass-strong px-4 py-2.5
-                            text-[15px] break-words whitespace-pre-wrap"
+                          className="max-w-[85%] rounded-lg border border-line bg-surface px-4 py-2.5
+                            font-sans text-[15px] break-words whitespace-pre-wrap"
                         >
                           {message.content}
                         </p>
@@ -290,7 +269,7 @@ export function Home({ initialView }: { initialView: View }) {
                       <div className="flex items-start gap-3">
                         <div className="shrink-0"><Orb size={28} /></div>
                         <div className="min-w-0 flex-1">
-                          <div className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">
+                          <div className="font-serif text-[17px] leading-relaxed break-words whitespace-pre-wrap text-ink">
                             {message.content ? stripMarkdown(message.content) : (index === loadingIndex && (
                               <span role="status" aria-label="Loading" className="flex h-7 items-center gap-1.5">
                                 {[0, 1, 2].map((dot) => (
@@ -306,34 +285,40 @@ export function Home({ initialView }: { initialView: View }) {
                           {message.panel && (() => {
                             const id = message.panel;
                             const label = panelLabel(id);
-                            const Icon = icons[id as IntroPanel] ?? (id.startsWith("projects/") ? FolderCode : Briefcase);
                             return (
                               <button
                                 type="button"
                                 onClick={() => choosePanel(id)}
-                                className="glass mt-3 flex w-full max-w-sm items-center gap-3 rounded-xl
-                                  px-3.5 py-3 text-left hover:bg-glass-strong"
+                                className="mt-3 block border-l-2 border-accent py-1 pl-3 text-left font-sans text-[13px]"
                               >
-                                <span className="grid size-[34px] shrink-0 place-items-center rounded-lg bg-glass-strong">
-                                  <Icon aria-hidden="true" size={18} />
-                                </span>
-                                <span>
-                                  <span className="block text-[13.5px] font-semibold">{label.title}</span>
-                                  <span className="block text-[11.5px] text-muted">{label.kind} · open in panel</span>
-                                </span>
+                                <span className="text-muted">Source </span>
+                                <span className="font-medium text-ink">{label.title}</span>
+                                <span className="text-muted"> · {label.kind} →</span>
                               </button>
                             );
                           })()}
+                          {index === chat.messages.length - 1 && !chat.busy && !limitReached && mode !== "deep" && !cannedReplies.includes(message.content) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMode("deep");
+                                void chat.submit("Can you go into the technical details?", "deep");
+                              }}
+                              className="mt-3 inline-flex min-h-11 items-center font-sans text-[13px] text-muted hover:text-ink sm:min-h-0"
+                            >
+                              More technical ↓
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}
                   </div>
                 ))}
               </section>
-              <footer className="sticky bottom-0 bg-bg/80 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur">
+              <footer className="sticky bottom-0 border-t border-line bg-bg pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 {suggestionRow && <div className="mb-3">{suggestionRow}</div>}
                 {composer}
-                <p id={noteId} className="sr-only">William-1 is an AI version of me.</p>
+                <p id={noteId} className="sr-only">William AI is an AI version of me that answers from my resume and project write-ups.</p>
               </footer>
             </div>
           </main>
@@ -349,7 +334,7 @@ export function Home({ initialView }: { initialView: View }) {
           />
         )}
       </div>
-      {showDock && <Dock view={view} onChange={showView} onOpen={choosePanel} inert={sheetOpen} />}
+      {showDock && <Dock onOpen={choosePanel} inert={sheetOpen} />}
     </>
   );
 }

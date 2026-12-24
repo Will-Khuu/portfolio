@@ -25,7 +25,7 @@ export function ThemeToggle(): JSX.Element {
   }
 
   if (theme === null) {
-    return <span aria-hidden="true" className="block size-9" />;
+    return <span aria-hidden="true" className="block size-11 sm:size-9" />;
   }
 
   const Icon = theme === "light" ? Moon : Sun;
@@ -36,7 +36,7 @@ export function ThemeToggle(): JSX.Element {
       type="button"
       onClick={toggle}
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-full bg-transparent text-muted hover:text-ink"
+      className="flex size-11 shrink-0 items-center justify-center rounded-md text-muted hover:bg-accent-tint hover:text-ink sm:size-9"
     >
       <Icon aria-hidden="true" size={18} />
     </button>
